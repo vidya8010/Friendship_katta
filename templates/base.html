@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Friendship Katta ❤️</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('home') }}" class="logo">
+        Friendship Katta ❤️
+    </a>
+
+    
+    <div>
+        {% if current_user %}
+            <a href="{{ url_for('friends') }}">Friends</a>
+            <a href="{{ url_for('memories') }}">Memories</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('login') }}"
+            onclick="alert('Please Login First!')">
+                Friends
+            </a>
+            <a href="{{ url_for('login') }}"
+            onclick="alert('Please Login First!')">
+                Memories
+            </a>
+        {% endif %}
+    </div>
+
+</nav>
+
+<div class="messages">
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+{% block content %}
+{% endblock %}
+
+<footer>
+    Made with ❤️ by Friendship Katta
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h1>Our Memories 📸</h1>
+
+    <p>Every Picture Has a Story ❤️</p>
+
+    <div class="upload-box">
+
+        <h2>Upload Your Memory</h2>
+
+        <form action="{{ url_for('upload_memory') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="text"
+                   name="uploader"
+                   placeholder="Your Name (optional)">
+
+            <input type="text"
+                   name="caption"
+                   placeholder="Write a caption...">
+
+            <input type="file"
+                   name="file"
+                   accept="image/*,video/mp4,video/webm,video/quicktime"
+                   required>
+
+            <button type="submit" class="btn">
+                Upload Memory ❤️
+            </button>
+
+        </form>
+
+        <p>Maximum upload size: 100 MB</p>
+
+    </div>
+
+    <h2>Our Beautiful Collection</h2>
+
+    <div class="memories-grid">
+
+        {% for memory in memories %}
+
+        <div class="memory-card">
+
+            {% if memory.file_type == "image" %}
+
+                <img
+                    src="{{ url_for('static',
+                            filename='uploads/' + memory.filename) }}"
+                    alt="Friendship memory"
+                >
+
+            {% else %}
+
+                <video controls>
+                    <source
+                        src="{{ url_for('static',
+                                filename='uploads/' + memory.filename) }}"
+                    >
+                    Your browser does not support video.
+                </video>
+
+            {% endif %}
+
+            <h3>{{ memory.caption or "Beautiful Memory ❤️" }}</h3>
+
+            <p>Uploaded by {{ memory.uploader }}</p>
+
+        </div>
+
+        {% else %}
+
+        <p>No memories uploaded yet. Be the first!</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
