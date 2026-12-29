@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>Friendship Katta ❤️</h1>
+        <div class="group-photo-container">
+            <img
+                src="{{ url_for('static', filename='group.jpeg') }}"
+                alt="Our Friendship Group"
+                class="group-photo"
+                height="350px"
+                width="400px"
+            >
+        </div>
+
+        <h2>Some Bonds Are Forever!</h2>
+
+        <p>
+            16 Friends. Endless Memories.
+            One Beautiful Journey.
+        </p>
+
+        <a href="{{ url_for('login') }}" class="btn">
+            Login to Enter
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

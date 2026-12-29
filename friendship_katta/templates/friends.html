@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h1>Our Crazy Gang ❤️</h1>
+
+    <p>15 Friends, One Family!</p>
+
+    <div class="friends-grid">
+
+        {% for friend in friends %}
+
+        <a href="{{ url_for('friend_detail',
+                            friend_id=friend.id) }}"
+           class="friend-card">
+
+            <img
+                src="{{ url_for('static',
+                         filename=friend.image) }}"
+                alt="{{ friend.name }}"
+                class="friend-photo"
+            >
+
+            <h3>{{ friend.name }}</h3>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('memories') }}" class="btn memory-btn">
+        📸 Our Memories
+    </a>
+
+</div>
+
+{% endblock %}

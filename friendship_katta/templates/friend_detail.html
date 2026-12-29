@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="profile-box">
+
+        <img
+            src="{{ url_for('static',
+                     filename=friend.image) }}"
+            class="profile-photo"
+            alt="{{ friend.name }}"
+        >
+
+        <h1>{{ friend.name }} ❤️</h1>
+
+        <h3>Memories and Comments</h3>
+
+    </div>
+
+    <div class="comment-box">
+
+        <h2>Write Something About {{ friend.name }}</h2>
+
+        <form method="POST">
+
+            <textarea
+                name="message"
+                placeholder="Share a beautiful memory..."
+                required
+            ></textarea>
+
+            <button type="submit" class="btn">
+                Add Comment ❤️
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="comments">
+
+        <h2>Our Beautiful Words</h2>
+
+        {% for comment in comments %}
+
+        <div class="single-comment">
+
+            <h3>{{ comment.user.username }}</h3>
+
+            <p>{{ comment.message }}</p>
+
+        </div>
+
+        {% else %}
+
+        <p>No comments yet. Be the first one!</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
