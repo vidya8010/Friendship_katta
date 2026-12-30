@@ -18,7 +18,7 @@ from werkzeug.utils import secure_filename
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY", "change-this-to-a-long-random-secret"
+    "SECRET_KEY","1b38193d06f394a63f7ac7f04202be610e27b07ac01285d406e4976c39073b3e"
 )
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///friendship.db"
