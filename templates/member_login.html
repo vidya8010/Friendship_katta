@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -99,7 +100,10 @@
 <body>
 
     <h1>Welcome to {{ group.group_name }} ❤️</h1>
-    <p class="subtitle">Select your profile and enter your password</p>
+
+    <p class="subtitle">
+        Select your profile and enter your individual password.
+    </p>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
@@ -114,17 +118,21 @@
         <div class="member-card">
 
             {% if member.photo %}
-                <img src="{{ url_for('static', filename=member.photo) }}"
-                     alt="{{ member.name }}">
+                <img
+                    src="{{ url_for('static', filename=member.photo) }}"
+                    alt="{{ member.name }}"
+                >
             {% else %}
-                <img src="{{ url_for('static', filename=group.group_photo) }}"
-                     alt="{{ member.name }}">
+                <img
+                    src="{{ url_for('static', filename=group.group_photo) }}"
+                    alt="{{ member.name }}"
+                >
             {% endif %}
 
             <h3>{{ member.name }}</h3>
 
             <form method="POST"
-                    action="{{ url_for('login', member_id=member.id) }}">
+                  action="{{ url_for('login', member_id=member.id) }}">
 
                 <input
                     type="password"
@@ -140,13 +148,15 @@
         </div>
 
         {% else %}
+
             <p>No members found in this group.</p>
+
         {% endfor %}
 
     </div>
 
     <a href="{{ url_for('choose_group') }}" class="back">
-        ← Choose Another Group
+        ← Back to Choose Group
     </a>
 
 </body>

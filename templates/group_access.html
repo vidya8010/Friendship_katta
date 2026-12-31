@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Access | Friendship Katta</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffe0ec, #e7d5ff);
+        }
+
+        .access-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px #0002;
+        }
+
+        h1 {
+            color: #702b70;
+            margin-bottom: 12px;
+        }
+
+        .group-name {
+            color: #a044a0;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .group-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            color: #702b70;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #a044a0;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #702b70;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #702b70;
+            text-decoration: none;
+        }
+
+        .flash {
+            color: #d00000;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="access-card">
+
+        <h1>Group Access 🔐</h1>
+
+        <div class="group-name">
+            {{ group.group_name }}
+        </div>
+
+        <img
+            src="{{ url_for('static', filename=group.group_photo) }}"
+            alt="Group Photo"
+            class="group-photo"
+        >
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label for="group_password">
+                Group Access Password
+            </label>
+
+            <input
+                type="password"
+                id="group_password"
+                name="group_password"
+                placeholder="Enter Group Access Password"
+                required
+            >
+
+            <button type="submit">
+                Continue →
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('choose_group') }}" class="back">
+            ← Back to Choose Group
+        </a>
+
+    </div>
+
+</body>
+</html>
