@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Group Admin Dashboard | Friendship Katta</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #fff7fc;
+    color: #493458;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 7%;
+    background: white;
+    box-shadow: 0 3px 15px #a87ca522;
+}
+
+.logo {
+    font-family: 'Pacifico', cursive;
+    font-size: 24px;
+    color: #b34c9b;
+}
+
+.logout {
+    background: #f8e8fa;
+    color: #a34c9c;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.welcome {
+    background: linear-gradient(135deg, #ffe0f0, #e9ddff);
+    padding: 35px;
+    border-radius: 22px;
+    margin-bottom: 30px;
+}
+
+.welcome h1 {
+    color: #593d70;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #80658a;
+}
+
+.group-photo {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 20px;
+    margin-top: 20px;
+    border: 5px solid white;
+}
+
+.section-title {
+    color: #593d70;
+    margin: 30px 0 20px;
+    font-size: 24px;
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 27px;
+    border-radius: 20px;
+    border: 1px solid #f1e1f2;
+    box-shadow: 0 8px 25px #a87ca522;
+}
+
+.card h3 {
+    color: #a34c9c;
+    margin-bottom: 12px;
+    font-size: 19px;
+}
+
+.card p {
+    color: #927c99;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ead8ef;
+    background: #fffaff;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-family: inherit;
+}
+
+.btn {
+    display: inline-block;
+    width: 100%;
+    border: none;
+    padding: 13px;
+    border-radius: 25px;
+    background: linear-gradient(120deg, #d66bb5, #9272d9);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.member-list {
+    margin-top: 15px;
+}
+
+.member {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff7fc;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #f1e1f2;
+    margin-bottom: 12px;
+    gap: 15px;
+}
+
+.member-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.member img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.member-name {
+    font-weight: 700;
+    color: #76527f;
+}
+
+.delete-btn {
+    background: #ffe5ed;
+    color: #c04470;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #997da0;
+    background: white;
+    margin-top: 50px;
+}
+
+@media(max-width: 700px) {
+    .action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome h1 {
+        font-size: 24px;
+    }
+
+    .member {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Friendship Katta 💗</div>
+</nav>
+
+<div class="container">
+
+    <!-- WELCOME -->
+
+    <div class="welcome">
+
+        <h1>Welcome, {{ admin_name }} 👑</h1>
+
+        <p>
+            Manage your friendship group:
+            <b>{{ group.group_name }}</b>
+        </p>
+
+        {% if group.group_photo %}
+        <img
+            src="{{ url_for('static', filename=group.group_photo) }}"
+            class="group-photo"
+            alt="Group Photo">
+        {% endif %}
+
+    </div>
+
+
+    <h2 class="section-title">Manage Your Group 💜</h2>
+
+
+    <div class="action-grid">
+
+        <!-- ADD MEMBER -->
+
+        <div class="card">
+
+            <h3>➕ Add New Member</h3>
+
+            <p>
+                Invite your friends and grow your friendship circle.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('add_member') }}"
+                  enctype="multipart/form-data">
+
+                <input type="text"
+                       name="name"
+                       placeholder="Member Name"
+                       required>
+
+                <input type="email"
+                       name="email"
+                       placeholder="Member Email">
+
+                <input type="password"
+                       name="password"
+                       placeholder="Member Password"
+                       minlength="8"
+                       required>
+
+                <input type="file"
+                       name="photo"
+                       accept="image/*">
+
+                <button class="btn" type="submit">
+                    Add Member 💗
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- CHANGE PHOTO -->
+
+        <div class="card">
+
+            <h3>📸 Change Group Photo</h3>
+
+            <p>
+                Update your group's beautiful cover photo.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('change_group_photo') }}"
+                  enctype="multipart/form-data">
+
+                <input type="file"
+                       name="group_photo"
+                       accept="image/*"
+                       required>
+
+                <button class="btn" type="submit">
+                    Update Group Photo ✨
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MEMBER LIST -->
+
+    <h2 class="section-title">👯 Your Group Members</h2>
+
+    <div class="card">
+
+        <p>Total Members: {{ members|length }}</p>
+
+        <div class="member-list">
+
+            {% for member in members %}
+
+            <div class="member">
+
+                <div class="member-info">
+
+                    {% if member.photo %}
+                    <img
+                        src="{{ url_for('static', filename=member.photo) }}"
+                        alt="{{ member.name }}">
+                    {% else %}
+                    <span style="font-size:35px;">👤</span>
+                    {% endif %}
+
+                    <div>
+                        <div class="member-name">
+                            {{ member.name }}
+                        </div>
+
+                        <small>{{ member.role|capitalize }}</small>
+                    </div>
+
+                </div>
+
+                {% if member.role != 'admin' %}
+
+                <form method="POST"
+                      action="{{ url_for('delete_member', member_id=member.id) }}"
+                      onsubmit="return confirm('Delete this member?');">
+
+                    <button type="submit" class="delete-btn">
+                        Delete 🗑️
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+            {% else %}
+
+            <p>No members found.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    Made with love, laughter & endless friendship 💗
+</footer>
+
+</body>
+</html>

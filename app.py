@@ -3,29 +3,49 @@ import os
 import uuid
 from functools import wraps
 from pathlib import Path
-
+from datetime import datetime
 from flask import (
     Flask, render_template, request, redirect,
     url_for, flash, session
 )
+import uuid
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import (
-    generate_password_hash, check_password_hash
-)
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+
 
 
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY","1b38193d06f394a63f7ac7f04202be610e27b07ac01285d406e4976c39073b3e"
+    "SECRET_KEY",
+    "change-this-to-a-new-secret-key"
 )
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///friendship.db"
+
+# ---------------- MYSQL DATABASE CONFIGURATION ----------------
+
+DATABASE_URL = os.environ.get(
+    "DATABASE_URL",
+    "mysql+pymysql://root:sp14%40vidya%23@localhost:3306/friendship_katta"
+)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True,
+    "pool_recycle": 280
+}
+
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
 
+
+# ---------------- FILE UPLOAD CONFIGURATION ----------------
+
 BASE_DIR = Path(app.root_path)
+
 UPLOAD_FOLDER = BASE_DIR / "static" / "uploads"
 UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 
@@ -34,7 +54,8 @@ app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
 db = SQLAlchemy(app)
 
 ALLOWED_EXTENSIONS = {
-    "png", "jpg", "jpeg", "gif", "webp", "mp4", "webm", "mov"
+    "png", "jpg", "jpeg", "gif", "webp",
+    "mp4", "webm", "mov"
 }
 
 VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}
@@ -42,12 +63,69 @@ VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}
 
 # ---------------- DATABASE MODELS ----------------
 
+class Our_group(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    group_name = db.Column(
+        db.String(80),
+        nullable=False,
+        unique=True
+    )
+
+    group_photo = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    group_password = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+    members = db.relationship(
+    "User",
+    backref="group",
+    lazy=True,
+    cascade="all, delete-orphan"
+)
+
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(150), unique=True, nullable=False)
-    password = db.Column(db.String(255), nullable=False)
 
+    group_id = db.Column(
+        db.Integer,
+        db.ForeignKey("our_group.id"),
+        nullable=False
+    )
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    email = db.Column(
+        db.String(120),
+        nullable=True
+    )
+
+    photo = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
+    password = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    role = db.Column(
+        db.String(20),
+        nullable=False
+    )
 
 class Friend(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -57,12 +135,19 @@ class Friend(db.Model):
 
 class Comment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+
     friend_id = db.Column(
-        db.Integer, db.ForeignKey("friend.id"), nullable=False
+        db.Integer,
+        db.ForeignKey("friend.id"),
+        nullable=False
     )
+
     user_id = db.Column(
-        db.Integer, db.ForeignKey("user.id"), nullable=False
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
     )
+
     message = db.Column(db.Text, nullable=False)
 
     friend = db.relationship("Friend", backref="comments")
@@ -75,113 +160,687 @@ class Memory(db.Model):
     file_type = db.Column(db.String(20), nullable=False)
     caption = db.Column(db.String(300))
     uploader = db.Column(db.String(100))
+
     uploaded_at = db.Column(
-        db.DateTime, server_default=db.func.now()
+        db.DateTime,
+        server_default=db.func.now()
+    )
+
+class MemberComment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    member_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    message = db.Column(db.Text, nullable=False)
+
+    member = db.relationship(
+        "User",
+        foreign_keys=[member_id]
+    )
+
+    user = db.relationship(
+        "User",
+        foreign_keys=[user_id]
     )
 
 
 # ---------------- HELPER FUNCTIONS ----------------
 
 def login_required(route):
+
     @wraps(route)
     def wrapper(*args, **kwargs):
+
         if "user_id" not in session:
             flash("Please login first.")
             return redirect(url_for("login"))
+
         return route(*args, **kwargs)
+
     return wrapper
 
 
 def allowed_file(filename):
+
     return (
         "." in filename
-        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+        and filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_EXTENSIONS
     )
 
 
 def current_user():
+
     if "user_id" in session:
         return db.session.get(User, session["user_id"])
+
     return None
 
 
 @app.context_processor
 def inject_user():
+
     return {"current_user": current_user()}
 
+UPLOAD_FOLDER = os.path.join(
+    app.root_path, "static", "uploads"
+)
 
+GROUP_FOLDER = os.path.join(
+    UPLOAD_FOLDER, "groups"
+)
+
+MEMBER_FOLDER = os.path.join(
+    UPLOAD_FOLDER, "members"
+)
+
+os.makedirs(GROUP_FOLDER, exist_ok=True)
+os.makedirs(MEMBER_FOLDER, exist_ok=True)
+
+
+ALLOWED_EXTENSIONS = {
+    "png", "jpg", "jpeg", "webp"
+}
+
+
+def allowed_file(filename):
+    return (
+        "." in filename and
+        filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_EXTENSIONS
+    )
+
+
+def save_uploaded_photo(file, folder, member_name=None):
+
+    if not file or not file.filename:
+        return None
+
+    extension = os.path.splitext(file.filename)[1].lower()
+
+    if member_name:
+        safe_name = secure_filename(member_name.lower())
+        filename = safe_name + extension
+    else:
+        filename = str(uuid.uuid4()) + extension
+
+    os.makedirs(folder, exist_ok=True)
+
+    file.save(os.path.join(folder, filename))
+
+    return filename
+
+# ------------- startpage ---------
+@app.route("/")
+def start():
+    return render_template('startpage.html')
+
+#-------- Create Group -------
+
+
+# ---------------- CREATE GROUP ----------------
+
+@app.route("/create_group", methods=["GET", "POST"])
+def create_group():
+
+    if request.method == "POST":
+
+        # 1. Get form data
+        group_name = request.form.get("group_name", "").strip()
+        admin_name = request.form.get("admin_name", "").strip()
+        admin_email = request.form.get("admin_email", "").strip().lower()
+        admin_photo_file = request.files.get("admin_photo")
+
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        friend1_name = request.form.get("friend1_name", "").strip()
+        friend2_name = request.form.get("friend2_name", "").strip()
+
+        # 2. Validate required fields
+        if not all([
+            group_name,
+            admin_name,
+            admin_email,
+            admin_photo_file,
+            password,
+            friend1_name,
+            friend2_name
+        ]):
+            flash("Please fill all required fields!", "error")
+            return redirect(url_for("create_group"))
+
+        # 3. Check password
+        if password != confirm_password:
+            flash("Passwords do not match!", "error")
+            return redirect(url_for("create_group"))
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters!", "error")
+            return redirect(url_for("create_group"))
+
+        # 4. Check duplicate group name
+        existing_group = Our_group.query.filter_by(
+            group_name=group_name
+        ).first()
+
+        if existing_group:
+            flash("Group name already exists!", "error")
+            return redirect(url_for("create_group"))
+
+        # 5. Check duplicate admin email
+        existing_email = User.query.filter_by(
+            email=admin_email
+        ).first()
+
+        if existing_email:
+            flash("This email is already registered!", "error")
+            return redirect(url_for("create_group"))
+
+        # 6. Get uploaded photos
+        group_photo_file = request.files.get("group_photo")
+        friend1_photo_file = request.files.get("friend1_photo")
+        friend2_photo_file = request.files.get("friend2_photo")
+
+        # 7. Validate photo uploads
+        if not all([
+            group_photo_file and group_photo_file.filename,
+            friend1_photo_file and friend1_photo_file.filename,
+            friend2_photo_file and friend2_photo_file.filename
+        ]):
+            flash("Please upload all required photos!", "error")
+            return redirect(url_for("create_group"))
+
+        group_photo = save_uploaded_photo(
+            group_photo_file,
+            GROUP_FOLDER
+        )
+
+        admin_photo = save_uploaded_photo(
+            admin_photo_file,
+            MEMBER_FOLDER,
+            admin_name
+        )
+
+        friend1_photo = save_uploaded_photo(
+            friend1_photo_file,
+            MEMBER_FOLDER,
+            friend1_name
+        )
+
+        friend2_photo = save_uploaded_photo(
+            friend2_photo_file,
+            MEMBER_FOLDER,
+            friend2_name
+        )
+
+        if not all([group_photo, admin_photo, friend1_photo, friend2_photo]):
+            flash("Invalid photo format! Use PNG, JPG, JPEG or WEBP.", "error")
+            return redirect(url_for("create_group"))
+
+        try:
+
+            # 9. Create new group
+            new_group = Our_group(
+                group_name=group_name,
+                group_photo="uploads/groups/" + group_photo,
+                group_password=generate_password_hash(password)
+            )
+
+            db.session.add(new_group)
+            db.session.flush()
+
+            # 10. Create group admin
+            admin = User(
+            group_id=new_group.id,
+            name=admin_name,
+            email=admin_email,
+            photo="uploads/members/" + admin_photo,
+            password=generate_password_hash(password),
+            role="admin"
+        )
+
+            # 11. Create first friend
+            friend1 = User(
+                group_id=new_group.id,
+                name=friend1_name,
+                photo="uploads/members/" + friend1_photo,
+                password=generate_password_hash(uuid.uuid4().hex),
+                role="member"
+            )
+
+            # 12. Create second friend
+            friend2 = User(
+                group_id=new_group.id,
+                name=friend2_name,
+                photo="uploads/members/" + friend2_photo,
+                password=generate_password_hash(uuid.uuid4().hex),
+                role="member"
+            )
+
+            # 13. Save all records
+            db.session.add_all([
+                admin,
+                friend1,
+                friend2
+            ])
+
+            db.session.commit()
+
+            flash(
+                "Your Friendship Group Created Successfully! ❤️",
+                "success"
+            )
+
+            # 14. Redirect to Admin Login
+            return redirect(url_for("admin_login"))
+
+        except Exception:
+
+            db.session.rollback()
+
+            app.logger.exception("Group creation failed")
+
+            flash(
+                "Group registration failed. Please try again.",
+                "error"
+            )
+
+            return redirect(url_for("create_group"))
+
+    return render_template("create_group.html")
+
+
+#------- admin_login ------------
+
+
+# ---------------- ADMIN LOGIN ----------------
+
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+
+    if request.method == "POST":
+
+        group_name = request.form.get(
+            "group_name", ""
+        ).strip()
+
+        password = request.form.get("password", "")
+
+        # Find group
+        group = Our_group.query.filter_by(
+            group_name=group_name
+        ).first()
+
+        # Check group password
+        if group and check_password_hash(
+            group.group_password,
+            password
+        ):
+
+            # Find admin of this group
+            admin = User.query.filter_by(
+                group_id=group.id,
+                role="admin"
+            ).first()
+
+            if admin:
+
+                # Clear previous session
+                session.clear()
+
+                # Store admin session
+                session["admin_id"] = admin.id
+                session["group_id"] = group.id
+
+                flash(
+                    "Welcome to your Admin Dashboard! ❤️",
+                    "success"
+                )
+
+                return redirect(
+                    url_for("admin_dashboard")
+                )
+
+        flash(
+            "Invalid Group Name or Password!",
+            "error"
+        )
+
+    return render_template("admin_login.html")
+
+# ------Admin dashboarc -----
+@app.route("/admin-dashboard")
+def admin_dashboard():
+
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    admin = User.query.filter_by(
+        id=session["admin_id"],
+        role="admin"
+    ).first()
+
+    if not admin:
+        session.clear()
+        return redirect(url_for("admin_login"))
+
+    group = Our_group.query.filter_by(
+        id=admin.group_id
+    ).first()
+
+    if not group:
+        session.clear()
+        return redirect(url_for("admin_login"))
+
+    members = User.query.filter_by(
+        group_id=group.id
+    ).all()
+
+    return render_template(
+        "admin_dashboard.html",
+        admin_name=admin.name,
+        group=group,
+        members=members
+    )
+
+#-------Add member --------
+@app.route("/add-member", methods=["POST"])
+def add_member():
+
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    admin = User.query.filter_by(
+        id=session["admin_id"],
+        role="admin"
+    ).first()
+
+    if not admin:
+        session.clear()
+        return redirect(url_for("admin_login"))
+
+    name = request.form.get("name")
+    email = request.form.get("email")
+    password = request.form.get("password")
+
+    photo_file = request.files.get("photo")
+
+    photo_filename = None
+
+    photo_filename = None
+
+    if photo_file and photo_file.filename:
+
+        photo_filename = save_uploaded_photo(
+            photo_file,
+            MEMBER_FOLDER,
+            name
+        )
+
+        if not photo_filename:
+            flash("Invalid member photo!", "error")
+            return redirect(url_for("admin_dashboard"))
+
+    new_member = User(
+        group_id=admin.group_id,
+        name=name,
+        email=email or None,
+        password=generate_password_hash(password),
+        photo=(
+            "uploads/members/" + photo_filename
+            if photo_filename else None
+        ),
+        role="member"
+    )
+
+    db.session.add(new_member)
+    db.session.commit()
+
+    flash("New member added successfully! ❤️", "success")
+
+    return redirect(url_for("admin_dashboard"))
+
+#--------delete member----------
+
+@app.route("/delete-member/<int:member_id>", methods=["POST"])
+def delete_member(member_id):
+
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    admin = User.query.filter_by(
+        id=session["admin_id"],
+        role="admin"
+    ).first()
+
+    if not admin:
+        session.clear()
+        return redirect(url_for("admin_login"))
+
+    member = User.query.filter_by(
+        id=member_id,
+        group_id=admin.group_id
+    ).first()
+
+    if not member:
+        flash("Member not found!", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    if member.role == "admin":
+        flash("Admin cannot be deleted!", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    db.session.delete(member)
+    db.session.commit()
+
+    flash("Member deleted successfully!", "success")
+
+    return redirect(url_for("admin_dashboard"))
+
+#------change grp photo
+@app.route("/change_group_photo", methods=["POST"])
+def change_group_photo():
+
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    admin = User.query.filter_by(
+        id=session["admin_id"],
+        role="admin"
+    ).first()
+
+    if not admin:
+        session.clear()
+        return redirect(url_for("admin_login"))
+
+    group = Our_group.query.filter_by(
+        id=admin.group_id
+    ).first()
+
+    if not group:
+        return redirect(url_for("admin_login"))
+
+    photo_file = request.files.get("group_photo")
+
+    if not photo_file or not photo_file.filename:
+        flash("Please select a group photo!", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    filename = save_uploaded_photo(
+        photo_file, GROUP_FOLDER
+    )
+
+    if not filename:
+        flash("Invalid photo format!", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    group.group_photo = "uploads/groups/" + filename
+
+    db.session.commit()
+
+    flash("Group photo updated successfully! 💗", "success")
+
+    return redirect(url_for("admin_dashboard"))
+
+# -------- CHOOSE GROUP --------
+@app.route("/choose-group")
+def choose_group():
+
+    groups = Our_group.query.all()
+
+    return render_template(
+        "choose_group.html",
+        groups=groups
+    )
+
+# -------- GROUP PASSWORD VERIFICATION --------
+@app.route("/group-password/<int:group_id>", methods=["GET", "POST"])
+def group_password(group_id):
+
+    group = Our_group.query.get_or_404(group_id)
+
+    if request.method == "POST":
+
+        password = request.form.get("group_password", "")
+
+        if check_password_hash(group.group_password, password):
+
+            session["verified_group_id"] = group.id
+
+            flash("Group password matched successfully!", "success")
+
+            return redirect(url_for("member_login_page"))
+
+        flash("Invalid Group Password!", "error")
+
+    return render_template(
+        "group_password.html",
+        group=group
+    )
+
+# -------- MEMBER LOGIN PAGE --------
+@app.route("/member-login")
+def member_login_page():
+
+    group_id = session.get("verified_group_id")
+
+    if not group_id:
+        flash("Please verify your group password first!", "error")
+        return redirect(url_for("choose_group"))
+
+    group = Our_group.query.get_or_404(group_id)
+
+    members = User.query.filter_by(
+        group_id=group.id
+    ).all()
+
+    return render_template(
+        "member_login.html",
+        group=group,
+        members=members
+    )
+
+
+@app.route("/reset-member-passwords", methods=["GET", "POST"])
+def reset_member_passwords():
+
+    if request.method == "POST":
+
+        group_name = request.form.get("group_name", "").strip()
+
+        group = Our_group.query.filter_by(
+            group_name=group_name
+        ).first()
+
+        if not group:
+            flash("Group not found!", "error")
+            return redirect(url_for("reset_member_passwords"))
+
+        admin = User.query.filter_by(
+            group_id=group.id,
+            role="admin"
+        ).first()
+
+        friends = User.query.filter_by(
+            group_id=group.id,
+            role="member"
+        ).order_by(User.id).all()
+
+        if not admin or len(friends) < 2:
+            flash("Group members not found!", "error")
+            return redirect(url_for("reset_member_passwords"))
+
+        admin.password = generate_password_hash(
+            request.form.get("admin_password")
+        )
+
+        friends[0].password = generate_password_hash(
+            request.form.get("friend1_password")
+        )
+
+        friends[1].password = generate_password_hash(
+            request.form.get("friend2_password")
+        )
+
+        db.session.commit()
+
+        flash("All three passwords updated successfully!", "success")
+
+        return redirect(url_for("admin_login"))
+
+    return render_template("reset_member_passwords.html")
 # ---------------- HOME PAGE ----------------
 
-@app.route("/")
+@app.route("/grp_home")
 def home():
     return render_template("index.html")
 
 
-# ---------------- REGISTER ----------------
-
-# @app.route("/register", methods=["GET", "POST"])
-# def register():
-
-#     if request.method == "POST":
-#         username = request.form.get("username", "").strip()
-#         email = request.form.get("email", "").strip().lower()
-#         password = request.form.get("password", "")
-
-#         if not username or not email or len(password) < 8:
-#             flash("Enter all details. Password must be at least 8 characters.")
-#             return redirect(url_for("register"))
-
-#         existing_user = User.query.filter_by(email=email).first()
-
-#         if existing_user:
-#             flash("Email already registered.")
-#             return redirect(url_for("register"))
-
-#         user = User(
-#             username=username,
-#             email=email,
-#             password=generate_password_hash(password)
-#         )
-
-#         db.session.add(user)
-#         db.session.commit()
-
-#         flash("Registration successful! Please login.")
-#         return redirect(url_for("login"))
-
-#     return render_template("register.html")
-
-
 # ---------------- LOGIN ----------------
+@app.route("/login/<int:member_id>", methods=["GET", "POST"])
+def login(member_id):
 
-@app.route("/login", methods=["GET", "POST"])
-def login():
+    member = User.query.get_or_404(member_id)
 
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
 
-        user = User.query.filter_by(email=email).first()
+        password = request.form.get("member_password", "")
 
-        if user and check_password_hash(user.password, password):
+        if check_password_hash(member.password, password):
+
             session.clear()
-            session["user_id"] = user.id
-            session["username"] = user.username
+            session["user_id"] = member.id
+            session["username"] = member.name
+            session["group_id"] = member.group_id
 
             flash("Welcome to Friendship Katta!")
+
             return redirect(url_for("friends"))
 
-        flash("Invalid email or password.")
+        flash("Invalid password!")
 
-    return render_template("login.html")
-
+    return redirect(url_for("member_login_page"))
 
 # ---------------- LOGOUT ----------------
 
 @app.route("/logout")
 def logout():
+
     session.clear()
+
     flash("You have logged out.")
+
     return redirect(url_for("home"))
 
 
@@ -191,13 +850,16 @@ def logout():
 @login_required
 def friends():
 
-    all_friends = Friend.query.order_by(Friend.id).all()
+    group_id = session.get("group_id")
+
+    all_friends = User.query.filter_by(
+        group_id=group_id
+    ).order_by(User.id).all()
 
     return render_template(
         "friends.html",
         friends=all_friends
     )
-
 
 # ---------------- INDIVIDUAL FRIEND PAGE ----------------
 
@@ -205,30 +867,37 @@ def friends():
 @login_required
 def friend_detail(friend_id):
 
-    friend = db.get_or_404(Friend, friend_id)
+    # Click kelelya member la User table madhun fetch kara
+    friend = User.query.filter_by(
+        id=friend_id,
+        group_id=session.get("group_id")
+    ).first_or_404()
 
     if request.method == "POST":
+
         message = request.form.get("message", "").strip()
 
         if message:
-            comment = Comment(
-                friend_id=friend.id,
+
+            comment = MemberComment(
+                member_id=friend.id,
                 user_id=session["user_id"],
                 message=message
             )
 
             db.session.add(comment)
             db.session.commit()
+
             flash("Your comment has been added!")
 
-        return redirect(url_for(
-            "friend_detail", friend_id=friend.id
-        ))
+        return redirect(
+            url_for("friend_detail", friend_id=friend.id)
+        )
 
     comments = (
-        Comment.query
-        .filter_by(friend_id=friend.id)
-        .order_by(Comment.id.desc())
+        MemberComment.query
+        .filter_by(member_id=friend.id)
+        .order_by(MemberComment.id.desc())
         .all()
     )
 
@@ -238,10 +907,10 @@ def friend_detail(friend_id):
         comments=comments
     )
 
-
 # ---------------- OUR MEMORIES PAGE ----------------
 
 @app.route("/memories")
+@login_required
 def memories():
 
     all_memories = (
@@ -259,51 +928,64 @@ def memories():
 # ---------------- UPLOAD PHOTO / VIDEO ----------------
 
 @app.route("/upload-memory", methods=["POST"])
+@login_required
 def upload_memory():
 
     file = request.files.get("file")
-    caption = request.form.get("caption", "").strip()
-    uploader = request.form.get("uploader", "").strip()
+
+    caption = request.form.get(
+        "caption", ""
+    ).strip()
+
+    uploader = session.get("username", "A Friend")
 
     if not file or file.filename == "":
+
         flash("Please select a photo or video.")
+
         return redirect(url_for("memories"))
 
     if not allowed_file(file.filename):
+
         flash("File type not allowed.")
+
         return redirect(url_for("memories"))
 
     original_name = secure_filename(file.filename)
+
     extension = original_name.rsplit(".", 1)[1].lower()
 
-    # Generate a unique filename
     new_filename = f"{uuid.uuid4().hex}.{extension}"
 
     file.save(
-        os.path.join(app.config["UPLOAD_FOLDER"], new_filename)
+        os.path.join(
+            app.config["UPLOAD_FOLDER"],
+            new_filename
+        )
     )
 
     file_type = (
-        "video" if extension in VIDEO_EXTENSIONS else "image"
+        "video"
+        if extension in VIDEO_EXTENSIONS
+        else "image"
     )
 
     memory = Memory(
         filename=new_filename,
         file_type=file_type,
         caption=caption[:300],
-        uploader=uploader[:100] or "A Friend"
+        uploader=uploader[:100]
     )
 
     db.session.add(memory)
     db.session.commit()
 
     flash("Your memory has been uploaded ❤️")
+
     return redirect(url_for("memories"))
 
 
-
 # ---------------- DATABASE INITIALIZATION ----------------
-
 
 def initialize_database():
 
@@ -328,18 +1010,29 @@ def initialize_database():
         ("Arjun", "arjun.png")
     ]
 
-    for index, (name, photo) in enumerate(friends_data, start=1):
+    for index, (name, photo) in enumerate(
+        friends_data, start=1
+    ):
 
         friend = db.session.get(Friend, index)
 
         if friend is None:
-            friend = Friend(id=index, name=name, image="friends/" + photo)
+
+            friend = Friend(
+                id=index,
+                name=name,
+                image="friends/" + photo
+            )
+
             db.session.add(friend)
+
         else:
+
             friend.name = name
             friend.image = "friends/" + photo
 
     db.session.commit()
+
 
 # ---------------- RUN APPLICATION ----------------
 
@@ -347,4 +1040,7 @@ with app.app_context():
     initialize_database()
 
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+
     app.run(debug=True)

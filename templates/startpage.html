@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Friendship Katta ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #fff7fc;
+    color: #493458;
+}
+
+/* NAVBAR */
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    background: white;
+}
+
+.logo {
+    font-family: 'Pacifico', cursive;
+    font-size: 25px;
+    color: #b34c9b;
+}
+
+.nav-text {
+    color: #9b6c9e;
+    font-size: 13px;
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(135deg, #ffe0f0, #e9ddff, #f9e5fa);
+    padding: 65px 7% 75px;
+    text-align: center;
+}
+
+.tag {
+    display: inline-block;
+    padding: 9px 18px;
+    background: white;
+    color: #b34c9b;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(40px, 7vw, 70px);
+    line-height: 1.2;
+    color: #593d70;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    font-family: 'Pacifico', cursive;
+    color: #c052a2;
+    font-weight: 400;
+}
+
+.hero p {
+    color: #80658a;
+    max-width: 600px;
+    margin: auto;
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+.hero-image {
+    width: 100%;
+    max-width: 850px;
+    height: 300px;
+    object-fit: cover;
+    border: 10px solid white;
+    border-radius: 25px;
+    margin-top: 35px;
+    box-shadow: 0 15px 35px #9c6eaa33;
+}
+
+/* ROLE SECTION */
+
+.roles {
+    padding: 70px 7%;
+    text-align: center;
+}
+
+.roles h2 {
+    font-size: 35px;
+    color: #593d70;
+    margin-bottom: 12px;
+}
+
+.roles > p {
+    color: #967d9b;
+    margin-bottom: 40px;
+}
+
+.role-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.role-card {
+    background: white;
+    padding: 30px 22px;
+    border-radius: 22px;
+    box-shadow: 0 8px 30px #a87ca522;
+    border: 1px solid #f4e2f5;
+    transition: .3s;
+}
+
+.role-card:hover {
+    transform: translateY(-9px);
+    box-shadow: 0 15px 35px #a87ca544;
+}
+
+.role-icon {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8e8fa;
+    border-radius: 50%;
+    font-size: 35px;
+    margin: 0 auto 20px;
+}
+
+.role-card h3 {
+    color: #a34c9c;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.role-card p {
+    color: #8c7792;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 75px;
+    margin-bottom: 22px;
+}
+
+.role-btn {
+    display: block;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 30px;
+    color: white;
+    font-weight: 700;
+    background: linear-gradient(120deg, #d66bb5, #9272d9);
+    transition: .3s;
+}
+
+.role-btn:hover {
+    opacity: .85;
+}
+
+/* MEMBER RULE */
+
+.note {
+    background: linear-gradient(120deg, #f9e6f6, #eee6ff);
+    padding: 35px 20px;
+    text-align: center;
+    margin: 20px 7% 60px;
+    border-radius: 22px;
+}
+
+.note h2 {
+    color: #a34c9c;
+    margin-bottom: 12px;
+}
+
+.note p {
+    color: #80658a;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: white;
+    color: #997da0;
+    font-size: 13px;
+}
+
+/* MOBILE */
+
+@media(max-width: 800px) {
+    .role-container {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+    }
+
+    .hero-image {
+        height: 220px;
+    }
+
+    .roles h2 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav>
+    <div class="logo">Friendship Katta 💗</div>
+    <div class="nav-text">A place for your people ✨</div>
+</nav>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <div class="tag">✨ YOUR FRIENDSHIP, YOUR LITTLE WORLD ✨</div>
+
+    <h1>
+        Every Group Has<br>
+        A <span>Beautiful Story.</span>
+    </h1>
+
+    <p>
+        Crazy moments, endless laughter, unforgettable memories
+        and people who make life special.
+        Create your own little friendship world here. 💜
+    </p>
+
+    <img
+    class="hero-image"
+    src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=85"
+    alt="Friends enjoying together">
+
+</section>
+
+
+<!-- ROLE SELECTION -->
+
+<section class="roles">
+
+    <h2>Welcome to Your Katta! 💕</h2>
+
+    <p>Choose how you want to enter our friendship world.</p>
+
+    <div class="role-container">
+
+        <!-- GROUP ADMIN -->
+
+        <div class="role-card">
+
+            <div class="role-icon">👑</div>
+
+            <h3>Group Admin</h3>
+
+            <p>
+                Already managing a friendship group?
+                Login to add your friends, upload photos
+                and manage your group.
+            </p>
+
+            <a href="{{ url_for('admin_login') }}" class="role-btn">
+                Admin Login →
+            </a>
+
+        </div>
+
+
+        <!-- GROUP MEMBER -->
+
+        <div class="role-card">
+
+            <div class="role-icon">👯‍♀️</div>
+
+            <h3>Group Member</h3>
+
+            <p>
+                Your friends are waiting!
+                Select your group, enter your name
+                and login to see your memories.
+            </p>
+
+            <a href="{{ url_for('choose_group') }}" class="role-btn">
+                Member Login →
+            </a>
+
+        </div>
+
+
+        <!-- CREATE GROUP -->
+
+        <div class="role-card">
+
+            <div class="role-icon">💗</div>
+
+            <h3>Create New Group</h3>
+
+            <p>
+                Start your own friendship world!
+                Create a group with at least
+                3 members including yourself.
+            </p>
+
+            <a href="{{ url_for('create_group') }}" class="role-btn">
+                Create My Group →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- GROUP RULE -->
+
+<section class="note">
+
+    <h2>Every Katta Starts With Friends! 🌷</h2>
+
+    <p>
+        To create a new group, you need at least
+        <b>3 members in total</b> — including the Group Admin
+        and at least 2 friends.
+        <br>
+        Because memories are better when shared! ❤️
+    </p>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+    Made with love, laughter & endless friendship 💗
+    <br><br>
+    © 2026 Friendship Katta
+</footer>
+
+</body>
+</html>

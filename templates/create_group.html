@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Your Group | Friendship Katta</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #ffe0f0, #e9ddff, #f9e5fa);
+    min-height: 100vh;
+    padding: 35px 15px;
+    color: #493458;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px #a87ca544;
+}
+
+.logo {
+    text-align: center;
+    font-family: 'Pacifico', cursive;
+    font-size: 29px;
+    color: #b34c9b;
+    margin-bottom: 15px;
+}
+
+.icon {
+    font-size: 42px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+h2 {
+    text-align: center;
+    color: #593d70;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #927c99;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.section-title {
+    color: #a34c9c;
+    font-size: 17px;
+    margin: 25px 0 17px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0dff1;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #76527f;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ead8ef;
+    background: #fffaff;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #c052a2;
+}
+
+.member-box {
+    background: #fff7fc;
+    padding: 17px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #f1e1f2;
+}
+
+.member-box h4 {
+    color: #a34c9c;
+    margin-bottom: 13px;
+}
+
+.member-count {
+    background: #f7e8fb;
+    color: #a34c9c;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+    margin: 20px 0;
+    line-height: 1.6;
+}
+
+.create-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(120deg, #d66bb5, #9272d9);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    margin-top: 23px;
+    color: #a34c9c;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media(max-width: 500px) {
+    .container { padding: 25px 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">Friendship Katta 💗</div>
+
+    <div class="icon">👯‍♀️</div>
+
+    <h2>Create Your Friendship Circle</h2>
+
+    <p class="subtitle">
+        Every beautiful friendship deserves its own little world.
+        Start yours today! 💜
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <h3 class="section-title">💗 Group Information</h3>
+
+        <div class="form-group">
+            <label>Group Name</label>
+            <input type="text" name="group_name"
+                   placeholder="Example: Besties Forever"
+                   required maxlength="80">
+        </div>
+        <div class="member-box">
+            <div class="form-group">
+                <label> Add Group Photo</label>
+                <input type="file"
+                    name="group_photo"
+                    accept="image/*"
+                    required>
+            </div>
+        </div>
+
+        <h3 class="section-title">👑 Group Admin Details</h3>
+
+        <div class="form-group">
+            <label>Admin Name</label>
+            <input type="text" name="admin_name"
+                   placeholder="Enter your name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Admin Email</label>
+            <input type="email" name="admin_email"
+                   placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+            <label>Admin Photo</label>
+            <input type="file" name="admin_photo" accept="image/*" required>
+        </div>
+
+        <div class="form-group">
+            <label>Group Password</label>
+            <input type="password" name="password"
+                   placeholder="Create group password"
+                   minlength="8" required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Group Password</label>
+            <input type="password" name="confirm_password"
+                   placeholder="Re-enter group password"
+                   minlength="8" required>
+        </div>
+
+        <h3 class="section-title">👯 Add Your Friends</h3>
+
+        <p style="font-size:13px;color:#927c99;margin-bottom:15px;">
+            Add at least 2 friends. You will be the third member.
+        </p>
+
+
+        <div class="member-box">
+            <h4>Friend 1</h4>
+            <div class="form-group">
+                <label>Friend Name</label>
+                <input type="text" name="friend1_name"
+                       placeholder="Enter friend's name" required>
+            </div>
+            <div class="form-group">
+                <label>Friend Photo</label>
+                <input type="file" name="friend1_photo"
+                       accept="image/*" required>
+            </div>
+        </div>
+
+        <div class="member-box">
+            <h4>Friend 2</h4>
+            <div class="form-group">
+                <label>Friend Name</label>
+                <input type="text" name="friend2_name"
+                       placeholder="Enter friend's name" required>
+            </div>
+            <div class="form-group">
+                <label>Friend Photo</label>
+                <input type="file" name="friend2_photo"
+                       accept="image/*" required>
+            </div>
+        </div>
+
+        <div class="member-count">
+            ❤️ Minimum 3 members required<br>
+            1 Admin + 2 Friends = 3 Members
+        </div>
+
+        <button type="submit" class="create-btn">
+            Create My Friendship Group 💜
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('start') }}" class="back">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

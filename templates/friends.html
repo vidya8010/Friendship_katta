@@ -7,26 +7,34 @@
 
     <h1>Our Crazy Gang ❤️</h1>
 
-    <p>15 Friends, One Family!</p>
+    <p>{{ friends|length }} Friends, One Family!</p>
 
     <div class="friends-grid">
 
         {% for friend in friends %}
 
-        <a href="{{ url_for('friend_detail',
-                            friend_id=friend.id) }}"
-           class="friend-card">
+            <a href="{{ url_for('friend_detail', friend_id=friend.id) }}"
+            class="friend-card">
 
-            <img
-                src="{{ url_for('static',
-                         filename=friend.image) }}"
-                alt="{{ friend.name }}"
-                class="friend-photo"
-            >
+                {% if friend.photo %}
+                    <img
+                        src="{{ url_for('static', filename=friend.photo) }}"
+                        alt="{{ friend.name }}"
+                        class="friend-photo"
+                    >
+                {% endif %}
 
-            <h3>{{ friend.name }}</h3>
+                <h3>{{ friend.name }}</h3>
 
-        </a>
+                <p>
+                        Group Member ❤️
+                </p>
+
+            </a>
+
+        {% else %}
+
+        <p>No members found in this group.</p>
 
         {% endfor %}
 

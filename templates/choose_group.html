@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Group | Friendship Katta</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe0ec, #e7d5ff);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #702b70;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .groups {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .group-card {
+            width: 250px;
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 5px 18px #0002;
+        }
+
+        .group-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .group-card h3 {
+            margin: 15px 0;
+            color: #702b70;
+        }
+
+        .choose-btn {
+            display: inline-block;
+            background: #a044a0;
+            color: white;
+            padding: 11px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .choose-btn:hover {
+            background: #702b70;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 35px;
+            color: #702b70;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Choose Your Friendship Group ❤️</h1>
+    <p>Select your group to continue</p>
+
+    <div class="groups">
+
+        {% for group in groups %}
+        <div class="group-card">
+
+            <img src="{{ url_for('static', filename=group.group_photo) }}"
+                 alt="{{ group.group_name }}">
+
+            <h3>{{ group.group_name }}</h3>
+
+            <a href="{{ url_for('group_password', group_id=group.id) }}"
+               class="choose-btn">
+                Choose Group
+            </a>
+
+        </div>
+        {% else %}
+        <p>No groups available yet.</p>
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('start') }}" class="back">
+        ← Back to Home
+    </a>
+
+</body>
+</html>

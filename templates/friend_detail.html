@@ -7,13 +7,6 @@
 
     <div class="profile-box">
 
-        <img
-            src="{{ url_for('static',
-                     filename=friend.image) }}"
-            class="profile-photo"
-            alt="{{ friend.name }}"
-        >
-
         <h1>{{ friend.name }} ❤️</h1>
 
         <h3>Memories and Comments</h3>
@@ -48,7 +41,7 @@
 
         <div class="single-comment">
 
-            <h3>{{ comment.user.username }}</h3>
+            <h3>{{ comment.user.name }}</h3>
 
             <p>{{ comment.message }}</p>
 

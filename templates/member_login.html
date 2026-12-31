@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Login | Friendship Katta</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe0ec, #e7d5ff);
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #702b70;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .members {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .member-card {
+            width: 250px;
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 5px 18px #0002;
+        }
+
+        .member-card img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+
+        .member-card h3 {
+            color: #702b70;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 9px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background: #a044a0;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #702b70;
+        }
+
+        .flash {
+            color: #d00000;
+            margin-bottom: 15px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 30px;
+            color: #702b70;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to {{ group.group_name }} ❤️</h1>
+    <p class="subtitle">Select your profile and enter your password</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="members">
+
+        {% for member in members %}
+
+        <div class="member-card">
+
+            {% if member.photo %}
+                <img src="{{ url_for('static', filename=member.photo) }}"
+                     alt="{{ member.name }}">
+            {% else %}
+                <img src="{{ url_for('static', filename=group.group_photo) }}"
+                     alt="{{ member.name }}">
+            {% endif %}
+
+            <h3>{{ member.name }}</h3>
+
+            <form method="POST"
+                    action="{{ url_for('login', member_id=member.id) }}">
+
+                <input
+                    type="password"
+                    name="member_password"
+                    placeholder="Enter Your Password"
+                    required
+                >
+
+                <button type="submit">Login →</button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+            <p>No members found in this group.</p>
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('choose_group') }}" class="back">
+        ← Choose Another Group
+    </a>
+
+</body>
+</html>

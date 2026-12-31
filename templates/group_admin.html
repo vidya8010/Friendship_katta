@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Group Admin Login | Friendship Katta</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe0f0, #e9ddff, #f9e5fa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    padding: 40px 35px;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px #a87ca544;
+    text-align: center;
+}
+
+.logo {
+    font-family: 'Pacifico', cursive;
+    font-size: 29px;
+    color: #b34c9b;
+    margin-bottom: 20px;
+}
+
+.admin-icon {
+    width: 85px;
+    height: 85px;
+    background: #f7e5fa;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    margin: 0 auto 20px;
+}
+
+h2 {
+    color: #593d70;
+    margin-bottom: 10px;
+    font-size: 25px;
+}
+
+.subtitle {
+    color: #927c99;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    color: #76527f;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ead8ef;
+    border-radius: 12px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fffaff;
+}
+
+input:focus {
+    border-color: #c052a2;
+    box-shadow: 0 0 0 3px #f5d9f0;
+}
+
+.login-btn {
+    width: 100%;
+    border: none;
+    padding: 15px;
+    border-radius: 30px;
+    background: linear-gradient(120deg, #d66bb5, #9272d9);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: .3s;
+}
+
+.login-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #a87ca566;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #a34c9c;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.security {
+    margin-top: 25px;
+    background: #faf2fc;
+    border-radius: 12px;
+    padding: 13px;
+    color: #967d9b;
+    font-size: 12px;
+}
+
+@media(max-width: 480px) {
+    .login-container {
+        padding: 30px 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">Friendship Katta 💗</div>
+
+    <div class="admin-icon">👑</div>
+
+    <h2>Welcome Back, Admin!</h2>
+
+    <p class="subtitle">
+        Your friendship circle is waiting for you.
+        Login to manage your group and memories.
+    </p>
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label>Group Name</label>
+            <input
+                type="text"
+                name="group_name"
+                placeholder="Enter your group name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Group Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter group password"
+                required
+            >
+        </div>
+
+        <button type="submit" class="login-btn">
+            Login to My Group ❤️
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Friendship Katta
+    </a>
+
+    <div class="security">
+        🔒 Private access for Group Admins only.
+    </div>
+
+</div>
+
+</body>
+</html>
