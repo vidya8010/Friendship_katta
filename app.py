@@ -25,18 +25,26 @@ app.config["SECRET_KEY"] = os.environ.get(
 
 # ---------------- MYSQL DATABASE CONFIGURATION ----------------
 
-DATABASE_URL = os.environ.get(
-    "mysql+pymysql://root:sp14%40vidya%23@localhost:3306/friendship_katta"
-)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
+app = Flask(__name__)
+
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+
+# ---------------- SQLITE DATABASE CONFIGURATION ----------------
+
+app.config["SQLALCHEMY_DATABASE_URI"] = (
+    "sqlite:///" + os.path.join(basedir, "friendship_katta.db")
+)
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "pool_pre_ping": True,
-    "pool_recycle": 280
+    "connect_args": {"check_same_thread": False}
 }
+
+# ---------------- FILE UPLOAD CONFIGURATION ----------------
 
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
 
