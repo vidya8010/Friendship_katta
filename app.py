@@ -299,6 +299,12 @@ def create_group():
         group_password = request.form.get("group_password", "")
         confirm_group_password = request.form.get("confirm_group_password", "")
 
+        friend1_password = request.form.get("friend1_password", "")
+        confirm_friend1_password = request.form.get("confirm_friend1_password", "")
+
+        friend2_password = request.form.get("friend2_password", "")
+        confirm_friend2_password = request.form.get("confirm_friend2_password", "")
+
         friend1_name = request.form.get("friend1_name", "").strip()
         friend2_name = request.form.get("friend2_name", "").strip()
 
@@ -331,6 +337,22 @@ def create_group():
 
         if len(group_password) < 8:
             flash("Group password must be at least 8 characters.", "error")
+            return redirect(url_for("create_group"))
+
+        if friend1_password != confirm_friend1_password:
+            flash("Friend 1 passwords do not match!", "error")
+            return redirect(url_for("create_group"))
+
+        if len(friend1_password) < 8:
+            flash("Friend 1 password must be at least 8 characters.", "error")
+            return redirect(url_for("create_group"))
+
+        if friend2_password != confirm_friend2_password:
+            flash("Friend 2 passwords do not match!", "error")
+            return redirect(url_for("create_group"))
+
+        if len(friend2_password) < 8:
+            flash("Friend 2 password must be at least 8 characters.", "error")
             return redirect(url_for("create_group"))
 
         # Duplicate group check
@@ -414,21 +436,19 @@ def create_group():
                 role="admin"
             )
 
-            # Create Friend 1
             friend1 = User(
                 group_id=new_group.id,
                 name=friend1_name,
                 photo="uploads/members/" + friend1_photo,
-                password=generate_password_hash(uuid.uuid4().hex),
+                password=generate_password_hash(friend1_password),
                 role="member"
             )
 
-            # Create Friend 2
             friend2 = User(
                 group_id=new_group.id,
                 name=friend2_name,
                 photo="uploads/members/" + friend2_photo,
-                password=generate_password_hash(uuid.uuid4().hex),
+                password=generate_password_hash(friend2_password),
                 role="member"
             )
 
