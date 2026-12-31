@@ -288,122 +288,133 @@ def create_group():
 
     if request.method == "POST":
 
-        # 1. Get form data
         group_name = request.form.get("group_name", "").strip()
         admin_name = request.form.get("admin_name", "").strip()
         admin_email = request.form.get("admin_email", "").strip().lower()
-        admin_photo_file = request.files.get("admin_photo")
 
-        password = request.form.get("password", "")
-        confirm_password = request.form.get("confirm_password", "")
+        # Separate passwords
+        admin_password = request.form.get("admin_password", "")
+        confirm_admin_password = request.form.get("confirm_admin_password", "")
+
+        group_password = request.form.get("group_password", "")
+        confirm_group_password = request.form.get("confirm_group_password", "")
 
         friend1_name = request.form.get("friend1_name", "").strip()
         friend2_name = request.form.get("friend2_name", "").strip()
 
-        # 2. Validate required fields
+        # Required field validation
         if not all([
             group_name,
             admin_name,
             admin_email,
-            admin_photo_file,
-            password,
+            admin_password,
+            group_password,
             friend1_name,
             friend2_name
         ]):
-            flash("Please fill all required fields!", "error")
+            flash("Please fill all required fields.", "error")
             return redirect(url_for("create_group"))
 
-        # 3. Check password
-        if password != confirm_password:
-            flash("Passwords do not match!", "error")
+        # Admin password validation
+        if admin_password != confirm_admin_password:
+            flash("Admin passwords do not match!", "error")
             return redirect(url_for("create_group"))
 
-        if len(password) < 8:
-            flash("Password must contain at least 8 characters!", "error")
+        if len(admin_password) < 8:
+            flash("Admin password must be at least 8 characters.", "error")
             return redirect(url_for("create_group"))
 
-        # 4. Check duplicate group name
+        # Group password validation
+        if group_password != confirm_group_password:
+            flash("Group passwords do not match!", "error")
+            return redirect(url_for("create_group"))
+
+        if len(group_password) < 8:
+            flash("Group password must be at least 8 characters.", "error")
+            return redirect(url_for("create_group"))
+
+        # Duplicate group check
         existing_group = Our_group.query.filter_by(
             group_name=group_name
         ).first()
 
         if existing_group:
-            flash("Group name already exists!", "error")
+            flash("This group name already exists!", "error")
             return redirect(url_for("create_group"))
 
-        # 5. Check duplicate admin email
-        existing_email = User.query.filter_by(
+        # Duplicate email check
+        existing_admin = User.query.filter_by(
             email=admin_email
         ).first()
 
-        if existing_email:
+        if existing_admin:
             flash("This email is already registered!", "error")
             return redirect(url_for("create_group"))
 
-        # 6. Get uploaded photos
+        # Get uploaded photos
         group_photo_file = request.files.get("group_photo")
+        admin_photo_file = request.files.get("admin_photo")
         friend1_photo_file = request.files.get("friend1_photo")
         friend2_photo_file = request.files.get("friend2_photo")
 
-        # 7. Validate photo uploads
         if not all([
-            group_photo_file and group_photo_file.filename,
-            friend1_photo_file and friend1_photo_file.filename,
-            friend2_photo_file and friend2_photo_file.filename
+            group_photo_file,
+            admin_photo_file,
+            friend1_photo_file,
+            friend2_photo_file
         ]):
-            flash("Please upload all required photos!", "error")
+            flash("Please upload all photos.", "error")
             return redirect(url_for("create_group"))
 
+        # Save photos
         group_photo = save_uploaded_photo(
-            group_photo_file,
-            GROUP_FOLDER
+            group_photo_file, GROUP_FOLDER
         )
 
         admin_photo = save_uploaded_photo(
-            admin_photo_file,
-            MEMBER_FOLDER,
-            admin_name
+            admin_photo_file, MEMBER_FOLDER, admin_name
         )
 
         friend1_photo = save_uploaded_photo(
-            friend1_photo_file,
-            MEMBER_FOLDER,
-            friend1_name
+            friend1_photo_file, MEMBER_FOLDER, friend1_name
         )
 
         friend2_photo = save_uploaded_photo(
-            friend2_photo_file,
-            MEMBER_FOLDER,
-            friend2_name
+            friend2_photo_file, MEMBER_FOLDER, friend2_name
         )
 
-        if not all([group_photo, admin_photo, friend1_photo, friend2_photo]):
-            flash("Invalid photo format! Use PNG, JPG, JPEG or WEBP.", "error")
+        if not all([
+            group_photo,
+            admin_photo,
+            friend1_photo,
+            friend2_photo
+        ]):
+            flash("Photo upload failed. Please try again.", "error")
             return redirect(url_for("create_group"))
 
         try:
 
-            # 9. Create new group
+            # Create group with GROUP PASSWORD
             new_group = Our_group(
                 group_name=group_name,
                 group_photo="uploads/groups/" + group_photo,
-                group_password=generate_password_hash(password)
+                group_password=generate_password_hash(group_password)
             )
 
             db.session.add(new_group)
             db.session.flush()
 
-            # 10. Create group admin
+            # Create admin with ADMIN PASSWORD
             admin = User(
-            group_id=new_group.id,
-            name=admin_name,
-            email=admin_email,
-            photo="uploads/members/" + admin_photo,
-            password=generate_password_hash(password),
-            role="admin"
-        )
+                group_id=new_group.id,
+                name=admin_name,
+                email=admin_email,
+                photo="uploads/members/" + admin_photo,
+                password=generate_password_hash(admin_password),
+                role="admin"
+            )
 
-            # 11. Create first friend
+            # Create Friend 1
             friend1 = User(
                 group_id=new_group.id,
                 name=friend1_name,
@@ -412,7 +423,7 @@ def create_group():
                 role="member"
             )
 
-            # 12. Create second friend
+            # Create Friend 2
             friend2 = User(
                 group_id=new_group.id,
                 name=friend2_name,
@@ -421,7 +432,6 @@ def create_group():
                 role="member"
             )
 
-            # 13. Save all records
             db.session.add_all([
                 admin,
                 friend1,
@@ -435,7 +445,6 @@ def create_group():
                 "success"
             )
 
-            # 14. Redirect to Admin Login
             return redirect(url_for("admin_login"))
 
         except Exception:
@@ -452,7 +461,6 @@ def create_group():
             return redirect(url_for("create_group"))
 
     return render_template("create_group.html")
-
 
 #------- admin_login ------------
 
@@ -1006,8 +1014,6 @@ def upload_memory():
 
     return redirect(url_for("memories"))
 
-
-# ---------------- DATABASE INITIALIZATION ----------------
 
 # ---------------- DATABASE INITIALIZATION ----------------
 
