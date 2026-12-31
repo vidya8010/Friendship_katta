@@ -14,7 +14,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 
-# ---------------- MYSQL DATABASE CONFIGURATION ----------------
 
 
 app = Flask(__name__)
@@ -25,8 +24,13 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 
 # ---------------- SQLITE DATABASE CONFIGURATION ----------------
 
+INSTANCE_DIR = Path(app.instance_path)
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+
+DB_PATH = INSTANCE_DIR / "friendship_katta.db"
+
 app.config["SQLALCHEMY_DATABASE_URI"] = (
-    "sqlite:///" + os.path.join(basedir, "friendship_katta.db")
+    "sqlite:///" + DB_PATH.as_posix()
 )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -34,12 +38,6 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "connect_args": {"check_same_thread": False}
 }
-
-# ---------------- FILE UPLOAD CONFIGURATION ----------------
-
-app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
-
-
 # ---------------- FILE UPLOAD CONFIGURATION ----------------
 
 BASE_DIR = Path(app.root_path)
@@ -55,9 +53,6 @@ ALLOWED_EXTENSIONS = {
     "png", "jpg", "jpeg", "gif", "webp",
     "mp4", "webm", "mov"
 }
-
-VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}
-
 
 # ---------------- DATABASE MODELS ----------------
 
@@ -1014,8 +1009,9 @@ def upload_memory():
 
 # ---------------- DATABASE INITIALIZATION ----------------
 
-def initialize_database():
+# ---------------- DATABASE INITIALIZATION ----------------
 
+def initialize_database():
     db.create_all()
 
     friends_data = [
@@ -1037,37 +1033,26 @@ def initialize_database():
         ("Arjun", "arjun.png")
     ]
 
-    for index, (name, photo) in enumerate(
-        friends_data, start=1
-    ):
-
+    for index, (name, photo) in enumerate(friends_data, start=1):
         friend = db.session.get(Friend, index)
 
         if friend is None:
-
             friend = Friend(
                 id=index,
                 name=name,
                 image="friends/" + photo
             )
-
             db.session.add(friend)
-
         else:
-
             friend.name = name
             friend.image = "friends/" + photo
 
     db.session.commit()
 
 
-# ---------------- RUN APPLICATION ----------------
-
 with app.app_context():
     initialize_database()
 
-if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
 
+if __name__ == "__main__":
     app.run(debug=True)
