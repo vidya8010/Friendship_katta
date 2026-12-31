@@ -1008,40 +1008,46 @@ def reset_member_passwords():
 
 # ---------------- DELETE GROUP ----------------
 
+
+# ---------------- DELETE GROUP ----------------
+
 @app.route("/delete-group", methods=["POST"])
 def delete_group():
 
-    group_id = session.get("group_id")
-    admin_id = session.get("user_id")
-
-    if not group_id or not admin_id:
+    if "admin_id" not in session:
         flash("Please login as Admin first!", "error")
-        return redirect(url_for("start"))
+        return redirect(url_for("admin_login"))
 
-    # Verify that logged-in user is this group's Admin
     admin = User.query.filter_by(
-        id=admin_id,
-        group_id=group_id,
+        id=session["admin_id"],
         role="admin"
     ).first()
 
     if not admin:
-        flash("Unauthorized action!", "error")
-        return redirect(url_for("start"))
+        session.clear()
+        flash("Unauthorized access!", "error")
+        return redirect(url_for("admin_login"))
 
-    group = Our_group.query.get(group_id)
+    group = Our_group.query.filter_by(
+        id=admin.group_id
+    ).first()
 
     if not group:
         flash("Group not found!", "error")
-        return redirect(url_for("start"))
+        return redirect(url_for("admin_login"))
 
     try:
-        # Get all users belonging to this group
+        group_id = group.id
+        group_name = group.group_name
+
+        # Get all users of this group
         member_ids = [
-            user.id for user in group.members
+            user.id for user in User.query.filter_by(
+                group_id=group_id
+            ).all()
         ]
 
-        # Delete comments related to these users
+        # Delete related MemberComment records
         if member_ids:
             MemberComment.query.filter(
                 db.or_(
@@ -1050,22 +1056,21 @@ def delete_group():
                 )
             ).delete(synchronize_session=False)
 
+            # Delete related Comment records
             Comment.query.filter(
                 Comment.user_id.in_(member_ids)
             ).delete(synchronize_session=False)
 
-        group_name = group.group_name
-
-        # Delete group and its associated users
+        # Delete group (cascade deletes its Users)
         db.session.delete(group)
 
+        # Save changes permanently
         db.session.commit()
 
-        # End Admin session
         session.clear()
 
         flash(
-            f"Group '{group_name}' deleted successfully!",
+            f"{group_name} deleted successfully!",
             "success"
         )
 
@@ -1073,7 +1078,9 @@ def delete_group():
 
     except Exception as e:
         db.session.rollback()
-        flash("Unable to delete group. Please try again.", "error")
+        print("DELETE GROUP ERROR:", e)
+
+        flash("Group could not be deleted!", "error")
         return redirect(url_for("admin_dashboard"))
 
 
