@@ -26,7 +26,6 @@ app.config["SECRET_KEY"] = os.environ.get(
 # ---------------- MYSQL DATABASE CONFIGURATION ----------------
 
 DATABASE_URL = os.environ.get(
-    "DATABASE_URL",
     "mysql+pymysql://root:sp14%40vidya%23@localhost:3306/friendship_katta"
 )
 

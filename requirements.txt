@@ -5,4 +5,4 @@ Werkzeug
 gunicorn
 Flask-Login
 requests
-PyMySQL
+psycopg[binary]
