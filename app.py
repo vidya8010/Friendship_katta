@@ -14,15 +14,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 
-
-app = Flask(__name__)
-
-app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY",
-    "change-this-to-a-new-secret-key"
-)
-
-
 # ---------------- MYSQL DATABASE CONFIGURATION ----------------
 
 
