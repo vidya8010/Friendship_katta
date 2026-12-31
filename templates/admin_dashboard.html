@@ -370,6 +370,33 @@ footer {
 
     </div>
 
+<!-- DELETE GROUP -->
+
+<div class="card" style="margin-top:25px; border:1px solid #f5cbd8;">
+
+    <h3 style="color:#c04470;">🗑️ Delete Friendship Group</h3>
+
+    <p>
+        Permanently remove this friendship group and all its
+        member records from the database.
+        This action cannot be undone.
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('delete_group') }}"
+          onsubmit="return confirm('Are you sure? This will permanently delete this group and all its members from the database.');">
+
+        <button type="submit"
+                style="background:linear-gradient(120deg,#e76b91,#c04470);"
+                class="btn">
+            Delete This Group 🗑️
+        </button>
+
+    </form>
+
+</div>
+
+
 </div>
 
 <footer>

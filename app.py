@@ -1006,6 +1006,77 @@ def reset_member_passwords():
     return render_template("reset_member_passwords.html")
 
 
+# ---------------- DELETE GROUP ----------------
+
+@app.route("/delete-group", methods=["POST"])
+def delete_group():
+
+    group_id = session.get("group_id")
+    admin_id = session.get("user_id")
+
+    if not group_id or not admin_id:
+        flash("Please login as Admin first!", "error")
+        return redirect(url_for("start"))
+
+    # Verify that logged-in user is this group's Admin
+    admin = User.query.filter_by(
+        id=admin_id,
+        group_id=group_id,
+        role="admin"
+    ).first()
+
+    if not admin:
+        flash("Unauthorized action!", "error")
+        return redirect(url_for("start"))
+
+    group = Our_group.query.get(group_id)
+
+    if not group:
+        flash("Group not found!", "error")
+        return redirect(url_for("start"))
+
+    try:
+        # Get all users belonging to this group
+        member_ids = [
+            user.id for user in group.members
+        ]
+
+        # Delete comments related to these users
+        if member_ids:
+            MemberComment.query.filter(
+                db.or_(
+                    MemberComment.member_id.in_(member_ids),
+                    MemberComment.user_id.in_(member_ids)
+                )
+            ).delete(synchronize_session=False)
+
+            Comment.query.filter(
+                Comment.user_id.in_(member_ids)
+            ).delete(synchronize_session=False)
+
+        group_name = group.group_name
+
+        # Delete group and its associated users
+        db.session.delete(group)
+
+        db.session.commit()
+
+        # End Admin session
+        session.clear()
+
+        flash(
+            f"Group '{group_name}' deleted successfully!",
+            "success"
+        )
+
+        return redirect(url_for("start"))
+
+    except Exception as e:
+        db.session.rollback()
+        flash("Unable to delete group. Please try again.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+
 # ---------------- HOME PAGE ----------------
 
 @app.route("/grp_home")
