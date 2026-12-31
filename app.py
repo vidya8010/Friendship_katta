@@ -513,6 +513,7 @@ def create_group():
             new_group = Our_group(
                 group_name=group_name,
                 group_photo="uploads/groups/" + group_photo,
+                group_access_password=generate_password_hash(group_access_password),
                 group_password=generate_password_hash(group_password)
             )
 
