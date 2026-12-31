@@ -241,6 +241,16 @@ os.makedirs(GROUP_FOLDER, exist_ok=True)
 os.makedirs(MEMBER_FOLDER, exist_ok=True)
 
 
+ALLOWED_EXTENSIONS = {
+    "png", "jpg", "jpeg", "gif", "webp",
+    "mp4", "webm", "mov"
+}
+
+VIDEO_EXTENSIONS = {
+    "mp4", "webm", "mov"
+}
+
+
 def allowed_file(filename):
     return (
         "." in filename and
@@ -976,54 +986,37 @@ def memories():
 @login_required
 def upload_memory():
 
+    file = request.files.get("file")
+    caption = request.form.get("caption", "").strip()
+
+    uploader = session.get("username", "A Friend")
+
+    if not file or not file.filename:
+        flash("Please select a photo or video.")
+        return redirect(url_for("memories"))
+
+    if not allowed_file(file.filename):
+        flash("File type not allowed.")
+        return redirect(url_for("memories"))
+
     try:
-        file = request.files.get("file")
-
-        caption = request.form.get("caption", "").strip()
-
-        uploader = session.get("username", "A Friend")
-
-        # Check file
-        if not file or file.filename == "":
-            flash("Please select a photo or video.")
-            return redirect(url_for("memories"))
-
-        # Check allowed file
-        if not allowed_file(file.filename):
-            flash("File type not allowed.")
-            return redirect(url_for("memories"))
-
-        # Secure filename
         original_name = secure_filename(file.filename)
-
-        if "." not in original_name:
-            flash("Invalid file name.")
-            return redirect(url_for("memories"))
 
         extension = original_name.rsplit(".", 1)[1].lower()
 
         new_filename = f"{uuid.uuid4().hex}.{extension}"
 
-        # Ensure upload folder exists
         upload_folder = app.config["UPLOAD_FOLDER"]
         os.makedirs(upload_folder, exist_ok=True)
 
-        # Save file
-        file_path = os.path.join(
-            upload_folder,
-            new_filename
-        )
+        file_path = os.path.join(upload_folder, new_filename)
 
         file.save(file_path)
 
-        # Detect file type
         file_type = (
-            "video"
-            if extension in VIDEO_EXTENSIONS
-            else "image"
+            "video" if extension in VIDEO_EXTENSIONS else "image"
         )
 
-        # Create memory
         memory = Memory(
             filename=new_filename,
             file_type=file_type,
@@ -1034,19 +1027,16 @@ def upload_memory():
         db.session.add(memory)
         db.session.commit()
 
-        flash("Your memory has been uploaded ❤️")
-
-        return redirect(url_for("memories"))
+        flash("Your memory has been uploaded successfully! ❤️")
 
     except Exception:
-
         db.session.rollback()
 
-        app.logger.exception("MEMORY UPLOAD ERROR")
+        app.logger.exception("MEMORY UPLOAD FAILED")
 
-        flash("Memory upload failed. Please try again.")
+        flash("Memory upload failed. Please check Render Logs.")
 
-        return redirect(url_for("memories"))
+    return redirect(url_for("memories"))
 # ---------------- DATABASE INITIALIZATION ----------------
 
 def initialize_database():
