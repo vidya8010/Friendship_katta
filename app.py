@@ -907,6 +907,35 @@ def friend_detail(friend_id):
         comments=comments
     )
 
+@app.route("/delete-comment/<int:comment_id>", methods=["POST"])
+@login_required
+def delete_comment(comment_id):
+
+    comment = MemberComment.query.get_or_404(comment_id)
+
+    # Same group check
+    if comment.member.group_id != session.get("group_id"):
+        flash("Unauthorized action!", "error")
+        return redirect(url_for("friends"))
+
+    # Only comment owner can delete
+    if comment.user_id != session.get("user_id"):
+        flash("You can delete only your own comments!", "error")
+        return redirect(
+            url_for("friend_detail", friend_id=comment.member_id)
+        )
+
+    member_id = comment.member_id
+
+    db.session.delete(comment)
+    db.session.commit()
+
+    flash("Comment deleted successfully! ❤️", "success")
+
+    return redirect(
+        url_for("friend_detail", friend_id=member_id)
+    )
+
 # ---------------- OUR MEMORIES PAGE ----------------
 
 @app.route("/memories")
