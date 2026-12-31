@@ -106,7 +106,7 @@ class Our_group(db.Model):
         lazy=True,
         cascade="all, delete-orphan"
     )
-
+    group_access_password = db.Column(db.String(255), nullable=True)
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -361,6 +361,8 @@ def create_group():
         confirm_group_password = request.form.get(
             "confirm_group_password", ""
         )
+        group_access_password = request.form.get("group_access_password", "")
+        confirm_group_access_password = request.form.get("confirm_group_access_password", "")
 
         friend1_password = request.form.get(
             "friend1_password", ""
@@ -432,6 +434,9 @@ def create_group():
             flash("Friend 2 password must be at least 8 characters.", "error")
             return redirect(url_for("create_group"))
 
+        if group_access_password != confirm_group_access_password:
+            flash("Group Access Passwords do not match!", "error")
+            return redirect(url_for("create_group"))
         existing_group = Our_group.query.filter_by(
             group_name=group_name
         ).first()
@@ -867,29 +872,21 @@ def choose_group():
 
 @app.route("/group-access/<int:group_id>", methods=["GET", "POST"])
 def group_access(group_id):
-
     group = Our_group.query.get_or_404(group_id)
 
     if request.method == "POST":
-
         password = request.form.get("group_password", "")
 
-        if check_password_hash(group.group_password, password):
-
+        if group.group_access_password and check_password_hash(
+            group.group_access_password, password
+        ):
             session["verified_group_id"] = group.id
-
             flash("Group access verified successfully!", "success")
-
             return redirect(url_for("member_login_page"))
 
         flash("Incorrect Group Access Password!", "error")
 
-    return render_template(
-        "group_access.html",
-        group=group
-    )
-
-
+    return render_template("group_access.html", group=group)
 # ---------------- MEMBER LOGIN PAGE ----------------
 
 @app.route("/member-login")
@@ -1438,8 +1435,25 @@ def initialize_database():
     db.session.commit()
 
 
+def migrate_database():
+    inspector = db.inspect(db.engine)
+
+    columns = [
+        column["name"]
+        for column in inspector.get_columns("our_group")
+    ]
+
+    if "group_access_password" not in columns:
+        db.session.execute(
+            db.text(
+                "ALTER TABLE our_group "
+                "ADD COLUMN group_access_password VARCHAR(255)"
+            )
+        )
+        db.session.commit()
 with app.app_context():
     initialize_database()
+    migrate_database()
 
 
 # ---------------- RUN APPLICATION ----------------
