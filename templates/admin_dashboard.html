@@ -225,7 +225,7 @@ footer {
 
         {% if group.group_photo %}
         <img
-            src="{{ url_for('static', filename=group.group_photo) }}"
+            src="{{ url_for('group_media', group_id=group.id) }}"
             class="group-photo"
             alt="Group Photo">
         {% endif %}
@@ -328,7 +328,7 @@ footer {
 
                     {% if member.photo %}
                     <img
-                        src="{{ url_for('static', filename=member.photo) }}"
+                        src="{{ url_for('member_media', member_id=member.id) }}"
                         alt="{{ member.name }}">
                     {% else %}
                     <span style="font-size:35px;">👤</span>

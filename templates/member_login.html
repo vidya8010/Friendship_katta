@@ -119,12 +119,12 @@
 
             {% if member.photo %}
                 <img
-                    src="{{ url_for('static', filename=member.photo) }}"
+                    src="{{ url_for('member_media', member_id=member.id) }}"
                     alt="{{ member.name }}"
                 >
             {% else %}
                 <img
-                    src="{{ url_for('static', filename=group.group_photo) }}"
+                    src="{{ url_for('group_media', group_id=group.id) }}"
                     alt="{{ member.name }}"
                 >
             {% endif %}

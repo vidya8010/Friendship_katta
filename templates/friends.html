@@ -18,7 +18,7 @@
 
                 {% if friend.photo %}
                     <img
-                        src="{{ url_for('static', filename=friend.photo) }}"
+                        src="{{ url_for('member_media', member_id=friend.id) }}"
                         alt="{{ friend.name }}"
                         class="friend-photo"
                     >

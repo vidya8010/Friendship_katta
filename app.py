@@ -3,15 +3,12 @@ import uuid
 from functools import wraps
 from pathlib import Path
 from datetime import datetime
+from io import BytesIO
+from flask import send_file, abort
 
-from flask import (
-    Flask, render_template, request, redirect,
-    url_for, flash, session
-)
+from flask import (Flask, render_template, request, redirect,url_for, flash, session)
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import (
-    generate_password_hash, check_password_hash
-)
+from werkzeug.security import (generate_password_hash, check_password_hash)
 from werkzeug.utils import secure_filename
 
 
@@ -99,186 +96,69 @@ VIDEO_EXTENSIONS = {
 
 class Our_group(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    group_name = db.Column(
-        db.String(80),
-        nullable=False,
-        unique=True
-    )
-
-    group_photo = db.Column(
-        db.String(255),
-        nullable=False
-    )
-
-    group_password = db.Column(
-        db.String(255),
-        nullable=False
-    )
-
-    created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow
-    )
-
-    members = db.relationship(
-        "User",
-        backref="group",
-        lazy=True,
-        cascade="all, delete-orphan"
-    )
+    group_name = db.Column(db.String(80),nullable=False,unique=True)
+    group_photo = db.Column(db.String(255),nullable=False)
+    group_password = db.Column(db.String(255),nullable=False)
+    created_at = db.Column(db.DateTime,default=datetime.utcnow)
+    members = db.relationship("User",backref="group",lazy=True,cascade="all, delete-orphan")
     group_access_password = db.Column(db.String(255), nullable=True)
+    group_photo_data = db.Column(db.LargeBinary, nullable=True)
+    group_photo_mime = db.Column(db.String(100), nullable=True)
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    group_id = db.Column(
-        db.Integer,
-        db.ForeignKey("our_group.id"),
-        nullable=False
-    )
-
-    name = db.Column(
-        db.String(100),
-        nullable=False
-    )
-
-    email = db.Column(
-        db.String(120),
-        nullable=True
-    )
-
-    photo = db.Column(
-        db.String(255),
-        nullable=True
-    )
-
-    password = db.Column(
-        db.String(255),
-        nullable=False
-    )
-
-    role = db.Column(
-        db.String(20),
-        nullable=False
-    )
-
+    group_id = db.Column(db.Integer,db.ForeignKey("our_group.id"),nullable=False)
+    name = db.Column(db.String(100),nullable=False)
+    email = db.Column(db.String(120),nullable=True)
+    photo = db.Column(db.String(255),nullable=True)
+    photo_data = db.Column(db.LargeBinary, nullable=True)
+    photo_mime = db.Column(db.String(100), nullable=True)
+    password = db.Column(db.String(255),nullable=False)
+    role = db.Column(db.String(20),nullable=False)
 
 class Friend(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    name = db.Column(
-        db.String(100),
-        nullable=False
-    )
-
-    image = db.Column(
-        db.String(200),
-        nullable=False
-    )
+    name = db.Column(db.String(100),nullable=False)
+    image = db.Column(db.String(200),nullable=False)
 
 
 class Comment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    friend_id = db.Column(
-        db.Integer,
-        db.ForeignKey("friend.id"),
-        nullable=False
-    )
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
-
-    message = db.Column(
-        db.Text,
-        nullable=False
-    )
-
-    friend = db.relationship(
-        "Friend",
-        backref="comments"
-    )
-
+    friend_id = db.Column(db.Integer,db.ForeignKey("friend.id"),nullable=False)
+    user_id = db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    friend = db.relationship("Friend",backref="comments")
     user = db.relationship("User")
 
 
 class Memory(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    filename = db.Column(
-        db.String(255),
-        nullable=False
-    )
-
-    file_type = db.Column(
-        db.String(20),
-        nullable=False
-    )
-
-    caption = db.Column(
-        db.String(300)
-    )
-
-    uploader = db.Column(
-        db.String(100)
-    )
-
-    uploaded_at = db.Column(
-        db.DateTime,
-        server_default=db.func.now()
-    )
-
+    filename = db.Column(db.String(255),nullable=False)
+    file_data = db.Column(db.LargeBinary, nullable=True)
+    mime_type = db.Column(db.String(100), nullable=True)
+    file_type = db.Column(db.String(20),nullable=False)
+    caption = db.Column( db.String(300))
+    uploader = db.Column(db.String(100))
+    uploaded_at = db.Column(db.DateTime,server_default=db.func.now())
 
 class MemberComment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    member_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
-
-    message = db.Column(
-        db.Text,
-        nullable=False
-    )
-
-    member = db.relationship(
-        "User",
-        foreign_keys=[member_id]
-    )
-
-    user = db.relationship(
-        "User",
-        foreign_keys=[user_id]
-    )
-
+    member_id = db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False)
+    user_id = db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False)
+    message = db.Column(db.Text,nullable=False)
+    member = db.relationship("User",foreign_keys=[member_id])
+    user = db.relationship("User",foreign_keys=[user_id])
 
 # ---------------- HELPER FUNCTIONS ----------------
 
 def login_required(route):
-
     @wraps(route)
     def wrapper(*args, **kwargs):
-
         if "user_id" not in session:
             flash("Please login first.")
             return redirect(url_for("choose_group"))
-
         return route(*args, **kwargs)
-
     return wrapper
-
 
 def allowed_file(filename):
 
@@ -355,59 +235,21 @@ def create_group():
 
     if request.method == "POST":
 
-        group_name = request.form.get(
-            "group_name", ""
-        ).strip()
-
-        admin_name = request.form.get(
-            "admin_name", ""
-        ).strip()
-
-        admin_email = request.form.get(
-            "admin_email", ""
-        ).strip().lower()
-
-        admin_password = request.form.get(
-            "admin_password", ""
-        )
-
-        confirm_admin_password = request.form.get(
-            "confirm_admin_password", ""
-        )
-
-        group_password = request.form.get(
-            "group_password", ""
-        )
-
-        confirm_group_password = request.form.get(
-            "confirm_group_password", ""
-        )
+        group_name = request.form.get("group_name", "").strip()
+        admin_name = request.form.get("admin_name", "").strip()
+        admin_email = request.form.get("admin_email", "").strip().lower()
+        admin_password = request.form.get("admin_password", "")
+        confirm_admin_password = request.form.get("confirm_admin_password", "")
+        group_password = request.form.get("group_password", "")
+        confirm_group_password = request.form.get("confirm_group_password", "")
         group_access_password = request.form.get("group_access_password", "")
         confirm_group_access_password = request.form.get("confirm_group_access_password", "")
-
-        friend1_password = request.form.get(
-            "friend1_password", ""
-        )
-
-        confirm_friend1_password = request.form.get(
-            "confirm_friend1_password", ""
-        )
-
-        friend2_password = request.form.get(
-            "friend2_password", ""
-        )
-
-        confirm_friend2_password = request.form.get(
-            "confirm_friend2_password", ""
-        )
-
-        friend1_name = request.form.get(
-            "friend1_name", ""
-        ).strip()
-
-        friend2_name = request.form.get(
-            "friend2_name", ""
-        ).strip()
+        friend1_password = request.form.get("friend1_password", "")
+        confirm_friend1_password = request.form.get("confirm_friend1_password", "")
+        friend2_password = request.form.get("friend2_password", "")
+        confirm_friend2_password = request.form.get("confirm_friend2_password", "")
+        friend1_name = request.form.get("friend1_name", "").strip()
+        friend2_name = request.form.get("friend2_name", "").strip()
 
         if not all([
             group_name,
@@ -458,17 +300,14 @@ def create_group():
         if group_access_password != confirm_group_access_password:
             flash("Group Access Passwords do not match!", "error")
             return redirect(url_for("create_group"))
-        existing_group = Our_group.query.filter_by(
-            group_name=group_name
-        ).first()
+        
+        existing_group = Our_group.query.filter_by(group_name=group_name).first()
 
         if existing_group:
             flash("This group name already exists!", "error")
             return redirect(url_for("create_group"))
 
-        existing_admin = User.query.filter_by(
-            email=admin_email
-        ).first()
+        existing_admin = User.query.filter_by(email=admin_email).first()
 
         if existing_admin:
             flash("This email is already registered!", "error")
@@ -481,11 +320,8 @@ def create_group():
 
         if not all([
             group_photo_file,
-            admin_photo_file,
-            friend1_photo_file,
-            friend2_photo_file
         ]):
-            flash("Please upload all photos.", "error")
+            flash("Please upload group photo.", "error")
             return redirect(url_for("create_group"))
 
         saved_files = []
@@ -534,6 +370,8 @@ def create_group():
             new_group = Our_group(
                 group_name=group_name,
                 group_photo="uploads/groups/" + group_photo,
+                group_photo_data=open(os.path.join(str(GROUP_FOLDER), group_photo), "rb").read(),
+                group_photo_mime=f"image/{'jpeg' if group_photo.rsplit('.', 1)[1].lower() in ('jpg', 'jpeg') else group_photo.rsplit('.', 1)[1].lower()}",
                 group_access_password=generate_password_hash(group_access_password),
                 group_password=generate_password_hash(group_password)
             )
@@ -546,6 +384,8 @@ def create_group():
                 name=admin_name,
                 email=admin_email,
                 photo="uploads/members/" + admin_photo,
+                photo_data=open(os.path.join(str(MEMBER_FOLDER), admin_photo), "rb").read(),
+                photo_mime=f"image/{'jpeg' if admin_photo.rsplit('.', 1)[1].lower() in ('jpg', 'jpeg') else admin_photo.rsplit('.', 1)[1].lower()}",
                 password=generate_password_hash(admin_password),
                 role="admin"
             )
@@ -554,6 +394,8 @@ def create_group():
                 group_id=new_group.id,
                 name=friend1_name,
                 photo="uploads/members/" + friend1_photo,
+                photo_data=open(os.path.join(str(MEMBER_FOLDER), friend1_photo), "rb").read(),
+                photo_mime=f"image/{'jpeg' if friend1_photo.rsplit('.', 1)[1].lower() in ('jpg', 'jpeg') else friend1_photo.rsplit('.', 1)[1].lower()}",
                 password=generate_password_hash(friend1_password),
                 role="member"
             )
@@ -562,6 +404,8 @@ def create_group():
                 group_id=new_group.id,
                 name=friend2_name,
                 photo="uploads/members/" + friend2_photo,
+                photo_data=open(os.path.join(str(MEMBER_FOLDER), friend2_photo), "rb").read(),
+                photo_mime=f"image/{'jpeg' if friend2_photo.rsplit('.', 1)[1].lower() in ('jpg', 'jpeg') else friend2_photo.rsplit('.', 1)[1].lower()}",
                 password=generate_password_hash(friend2_password),
                 role="member"
             )
@@ -610,48 +454,24 @@ def create_group():
 
 @app.route("/admin-login", methods=["GET", "POST"])
 def admin_login():
-
     if request.method == "POST":
-
-        group_name = request.form.get(
-            "group_name", ""
-        ).strip()
-
+        group_name = request.form.get("group_name", "").strip()
         password = request.form.get("password", "")
+        group = Our_group.query.filter_by(group_name=group_name).first()
 
-        group = Our_group.query.filter_by(
-            group_name=group_name
-        ).first()
-
-        if group and check_password_hash(
-            group.group_password,
-            password
-        ):
-
-            admin = User.query.filter_by(
-                group_id=group.id,
-                role="admin"
-            ).first()
-
+        #It check group name and password
+        if group and check_password_hash(group.group_password,password):
+            admin = User.query.filter_by(group_id=group.id,role="admin").first()
             if admin:
-
                 session.clear()
-
                 session["admin_id"] = admin.id
                 session["group_id"] = group.id
-
                 flash(
                     "Welcome to your Admin Dashboard! ❤️",
                     "success"
                 )
-
                 return redirect(url_for("admin_dashboard"))
-
-        flash(
-            "Invalid Group Name or Password!",
-            "error"
-        )
-
+        flash("Invalid Group Name or Password!","error")
     return render_template("admin_login.html")
 
 
@@ -659,10 +479,8 @@ def admin_login():
 
 @app.route("/admin-dashboard")
 def admin_dashboard():
-
     if "admin_id" not in session:
         return redirect(url_for("admin_login"))
-
     admin = User.query.filter_by(
         id=session["admin_id"],
         role="admin"
@@ -671,18 +489,12 @@ def admin_dashboard():
     if not admin:
         session.clear()
         return redirect(url_for("admin_login"))
-
-    group = Our_group.query.filter_by(
-        id=admin.group_id
-    ).first()
-
+    group = Our_group.query.filter_by(id=admin.group_id).first()
     if not group:
         session.clear()
         return redirect(url_for("admin_login"))
 
-    members = User.query.filter_by(
-        group_id=group.id
-    ).all()
+    members = User.query.filter_by(group_id=group.id).all()
 
     return render_template(
         "admin_dashboard.html",
@@ -696,19 +508,12 @@ def admin_dashboard():
 
 @app.route("/add-member", methods=["POST"])
 def add_member():
-
     if "admin_id" not in session:
         return redirect(url_for("admin_login"))
-
-    admin = User.query.filter_by(
-        id=session["admin_id"],
-        role="admin"
-    ).first()
-
+    admin = User.query.filter_by(id=session["admin_id"],role="admin").first()
     if not admin:
         session.clear()
         return redirect(url_for("admin_login"))
-
     name = request.form.get("name", "").strip()
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
@@ -725,19 +530,13 @@ def add_member():
     photo_filename = None
 
     if photo_file and photo_file.filename:
-
-        photo_filename = save_uploaded_photo(
-            photo_file,
-            MEMBER_FOLDER,
-            name
-        )
+        photo_filename = save_uploaded_photo(photo_file,MEMBER_FOLDER,name)
 
         if not photo_filename:
             flash("Invalid member photo!", "error")
             return redirect(url_for("admin_dashboard"))
 
     try:
-
         new_member = User(
             group_id=admin.group_id,
             name=name,
@@ -747,24 +546,30 @@ def add_member():
                 "uploads/members/" + photo_filename
                 if photo_filename else None
             ),
+            photo_data=(
+                open(os.path.join(str(MEMBER_FOLDER), photo_filename), "rb").read()
+                if photo_filename else None
+            ),
+            photo_mime=(
+                f"image/{'jpeg' if photo_filename and photo_filename.rsplit('.', 1)[1].lower() in ('jpg', 'jpeg') else photo_filename.rsplit('.', 1)[1].lower()}"
+                if photo_filename else None
+            ),
             role="member"
         )
 
         db.session.add(new_member)
         db.session.commit()
 
-        flash(
-            "New member added successfully! ❤️",
-            "success"
-        )
+        # flash(
+        #     "New member added successfully! ❤️",
+        #     "success"
+        # )
 
     except Exception:
 
         db.session.rollback()
         app.logger.exception("Add member failed")
-
         flash("Could not add member.", "error")
-
     return redirect(url_for("admin_dashboard"))
 
 
@@ -772,7 +577,6 @@ def add_member():
 
 @app.route("/delete-member/<int:member_id>", methods=["POST"])
 def delete_member(member_id):
-
     if "admin_id" not in session:
         return redirect(url_for("admin_login"))
 
@@ -860,6 +664,9 @@ def change_group_photo():
     try:
 
         group.group_photo = "uploads/groups/" + filename
+        group.group_photo_data = open(os.path.join(str(GROUP_FOLDER), filename), "rb").read()
+        ext = filename.rsplit(".", 1)[1].lower()
+        group.group_photo_mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
         db.session.commit()
 
         flash(
@@ -1163,6 +970,73 @@ def logout():
     return redirect(url_for("home"))
 
 
+# ---------------- DATABASE MEDIA DELIVERY ----------------
+
+@app.route("/media/group/<int:group_id>")
+def group_media(group_id):
+    group = db.session.get(Our_group, group_id)
+    if not group:
+        abort(404)
+    if group.group_photo_data:
+        return send_file(
+            BytesIO(group.group_photo_data),
+            mimetype=group.group_photo_mime or "application/octet-stream",
+            max_age=3600
+        )
+    # Backward compatibility for old records that still point to a local file.
+    if group.group_photo:
+        return redirect(url_for("static", filename=group.group_photo))
+    abort(404)
+
+
+@app.route("/media/member/<int:member_id>")
+def member_media(member_id):
+    member = db.session.get(User, member_id)
+    if not member:
+        abort(404)
+
+    # Member photos are visible only after group verification/login or to that group's admin.
+    verified_group_id = session.get("verified_group_id")
+    logged_group_id = session.get("group_id")
+    admin_id = session.get("admin_id")
+    admin = db.session.get(User, admin_id) if admin_id else None
+    allowed = (
+        verified_group_id == member.group_id or
+        logged_group_id == member.group_id or
+        (admin is not None and admin.role == "admin" and admin.group_id == member.group_id)
+    )
+    if not allowed:
+        abort(403)
+
+    if member.photo_data:
+        return send_file(
+            BytesIO(member.photo_data),
+            mimetype=member.photo_mime or "application/octet-stream",
+            max_age=3600
+        )
+    if member.photo:
+        return redirect(url_for("static", filename=member.photo))
+    abort(404)
+
+
+@app.route("/media/memory/<int:memory_id>")
+@login_required
+def memory_media(memory_id):
+    memory = db.session.get(Memory, memory_id)
+    if not memory:
+        abort(404)
+    if memory.file_data:
+        return send_file(
+            BytesIO(memory.file_data),
+            mimetype=memory.mime_type or "application/octet-stream",
+            conditional=True
+        )
+    # Backward compatibility for records created before database media storage.
+    if memory.filename:
+        return redirect(url_for("static", filename="uploads/" + memory.filename))
+    abort(404)
+
+
 # ---------------- FRIENDS GALLERY ----------------
 
 @app.route("/friends")
@@ -1356,8 +1230,22 @@ def upload_memory():
         else:
             file_type = "image"
 
+        with open(file_path, "rb") as uploaded_file:
+            file_data = uploaded_file.read()
+
+        mime_type = (
+            file.mimetype or
+            ("video/mp4" if extension == "mp4" else
+             "video/webm" if extension == "webm" else
+             "video/quicktime" if extension == "mov" else
+             "image/jpeg" if extension in ("jpg", "jpeg") else
+             f"image/{extension}")
+        )
+
         memory = Memory(
             filename=new_filename,
+            file_data=file_data,
+            mime_type=mime_type,
             file_type=file_type,
             caption=caption[:300],
             uploader=uploader[:100]
@@ -1458,21 +1346,44 @@ def initialize_database():
 
 
 def migrate_database():
+    """Add media columns safely to existing SQLite/PostgreSQL databases."""
+    additions = {
+        "our_group": {
+            "group_access_password": "VARCHAR(255)",
+            "group_photo_data": "BYTEA" if db.engine.dialect.name == "postgresql" else "BLOB",
+            "group_photo_mime": "VARCHAR(100)",
+        },
+        "user": {
+            "photo_data": "BYTEA" if db.engine.dialect.name == "postgresql" else "BLOB",
+            "photo_mime": "VARCHAR(100)",
+        },
+        "memory": {
+            "file_data": "BYTEA" if db.engine.dialect.name == "postgresql" else "BLOB",
+            "mime_type": "VARCHAR(100)",
+        },
+    }
+
     inspector = db.inspect(db.engine)
+    existing_tables = set(inspector.get_table_names())
 
-    columns = [
-        column["name"]
-        for column in inspector.get_columns("our_group")
-    ]
+    for table_name, columns_to_add in additions.items():
+        if table_name not in existing_tables:
+            continue
+        existing_columns = {
+            column["name"]
+            for column in inspector.get_columns(table_name)
+        }
+        for column_name, sql_type in columns_to_add.items():
+            if column_name not in existing_columns:
+                db.session.execute(
+                    db.text(
+                        f'ALTER TABLE "{table_name}" '
+                        f"ADD COLUMN {column_name} {sql_type}"
+                    )
+                )
+    db.session.commit()
 
-    if "group_access_password" not in columns:
-        db.session.execute(
-            db.text(
-                "ALTER TABLE our_group "
-                "ADD COLUMN group_access_password VARCHAR(255)"
-            )
-        )
-        db.session.commit()
+
 with app.app_context():
     initialize_database()
     migrate_database()

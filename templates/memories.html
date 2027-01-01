@@ -51,7 +51,7 @@
             {% if memory.file_type == "image" %}
 
                 <img
-                    src="{{ url_for('static', filename='uploads/' + memory.filename) }}"
+                    src="{{ url_for('memory_media', memory_id=memory.id) }}"
                     alt="Friendship memory"
                     loading="lazy"
                 >
@@ -61,7 +61,7 @@
                 <video controls preload="metadata">
 
                     <source
-                        src="{{ url_for('static', filename='uploads/' + memory.filename) }}"
+                        src="{{ url_for('memory_media', memory_id=memory.id) }}"
                     >
 
                     Your browser does not support video.

@@ -90,7 +90,7 @@
         {% for group in groups %}
         <div class="group-card">
 
-            <img src="{{ url_for('static', filename=group.group_photo) }}"
+            <img src="{{ url_for('group_media', group_id=group.id) }}"
                  alt="{{ group.group_name }}">
 
             <h3>{{ group.group_name }}</h3>
