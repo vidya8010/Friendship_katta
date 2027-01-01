@@ -684,6 +684,82 @@ def change_group_photo():
     return redirect(url_for("admin_dashboard"))
 
 
+# ---------------- UPDATE MEMBER PHOTO BY ADMIN ----------------
+
+@app.route("/update-member-photo/<int:member_id>", methods=["POST"])
+def update_member_photo(member_id):
+
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    admin = User.query.filter_by(
+        id=session["admin_id"],
+        role="admin"
+    ).first()
+
+    if not admin:
+        session.clear()
+        return redirect(url_for("admin_login"))
+
+    # Only members belonging to this admin's group
+    member = User.query.filter_by(
+        id=member_id,
+        group_id=admin.group_id
+    ).first()
+
+    if not member:
+        flash("Member not found!", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    photo_file = request.files.get("photo")
+
+    if not photo_file or not photo_file.filename:
+        flash("Please select a photo.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    filename = save_uploaded_photo(
+        photo_file,
+        MEMBER_FOLDER,
+        member.name
+    )
+
+    if not filename:
+        flash("Please select a valid image.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    try:
+        file_path = os.path.join(
+            str(MEMBER_FOLDER),
+            filename
+        )
+
+        with open(file_path, "rb") as f:
+            photo_data = f.read()
+
+        ext = filename.rsplit(".", 1)[1].lower()
+
+        member.photo = "uploads/members/" + filename
+        member.photo_data = photo_data
+        member.photo_mime = (
+            "image/jpeg"
+            if ext in ("jpg", "jpeg")
+            else f"image/{ext}"
+        )
+
+        db.session.commit()
+
+        flash(
+            f"{member.name}'s photo updated successfully! ❤️",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Member photo update failed")
+        flash("Could not update member photo.", "error")
+
+    return redirect(url_for("admin_dashboard"))
+
 # ---------------- CHOOSE GROUP ----------------
 
 @app.route("/choose-group")

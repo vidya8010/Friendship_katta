@@ -312,63 +312,80 @@ footer {
 
     <!-- MEMBER LIST -->
 
-    <h2 class="section-title">👯 Your Group Members</h2>
+<h2 class="section-title">👯 Your Group Members</h2>
 
-    <div class="card">
+<div class="card">
 
-        <p>Total Members: {{ members|length }}</p>
+    <p>Total Members: {{ members|length }}</p>
 
-        <div class="member-list">
+    <div class="member-list">
 
-            {% for member in members %}
+        {% for member in members %}
 
-            <div class="member">
+        <div class="member">
 
-                <div class="member-info">
+            <div class="member-info">
 
-                    {% if member.photo %}
-                    <img
-                        src="{{ url_for('member_media', member_id=member.id) }}"
-                        alt="{{ member.name }}">
-                    {% else %}
-                    <span style="font-size:35px;">👤</span>
-                    {% endif %}
+                {% if member.photo or member.photo_data %}
+                <img
+                    src="{{ url_for('member_media', member_id=member.id) }}"
+                    alt="{{ member.name }}">
+                {% else %}
+                <span style="font-size:35px;">👤</span>
+                {% endif %}
 
-                    <div>
-                        <div class="member-name">
-                            {{ member.name }}
-                        </div>
-
-                        <small>{{ member.role|capitalize }}</small>
+                <div>
+                    <div class="member-name">
+                        {{ member.name }}
                     </div>
 
+                    <small>{{ member.role|capitalize }}</small>
                 </div>
-
-                {% if member.role != 'admin' %}
-
-                <form method="POST"
-                      action="{{ url_for('delete_member', member_id=member.id) }}"
-                      onsubmit="return confirm('Delete this member?');">
-
-                    <button type="submit" class="delete-btn">
-                        Delete 🗑️
-                    </button>
-
-                </form>
-
-                {% endif %}
 
             </div>
 
-            {% else %}
+            <!-- ADMIN CAN UPDATE ANY MEMBER PHOTO -->
 
-            <p>No members found.</p>
+            <form method="POST"
+                  action="{{ url_for('update_member_photo', member_id=member.id) }}"
+                  enctype="multipart/form-data">
 
-            {% endfor %}
+                <input type="file"
+                       name="photo"
+                       accept="image/png,image/jpeg,image/gif,image/webp"
+                       required>
+
+                <button type="submit" class="btn">
+                    📸 Update {{ member.name }}'s Photo
+                </button>
+
+            </form>
+
+            {% if member.role != 'admin' %}
+
+            <form method="POST"
+                  action="{{ url_for('delete_member', member_id=member.id) }}"
+                  onsubmit="return confirm('Delete this member?');">
+
+                <button type="submit" class="delete-btn">
+                    Delete 🗑️
+                </button>
+
+            </form>
+
+            {% endif %}
 
         </div>
 
+        {% else %}
+
+        <p>No members found.</p>
+
+        {% endfor %}
+
     </div>
+
+</div>
 
 <!-- DELETE GROUP -->
 
