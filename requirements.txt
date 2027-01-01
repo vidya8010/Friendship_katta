@@ -1,8 +1,7 @@
-
 Flask
 Flask-SQLAlchemy
 Werkzeug
 gunicorn
 Flask-Login
 requests
-psycopg[binary]
+psycopg[binary]>=3.2,<4

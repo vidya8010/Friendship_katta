@@ -1,4 +1,3 @@
-
 import os
 import uuid
 from functools import wraps
@@ -30,21 +29,43 @@ app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
 BASE_DIR = Path(app.root_path)
 
 # ---------------- DATABASE CONFIGURATION ----------------
+# Render: set DATABASE_URL to the Neon PostgreSQL connection string.
+# Local development: falls back to SQLite in the Flask instance folder.
+#
+# IMPORTANT: Keep DATABASE_URL in Render Environment Variables.
+# Do not paste database passwords into this source file.
 
 INSTANCE_DIR = Path(app.instance_path)
 INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 
-DB_PATH = INSTANCE_DIR / "friendship_katta.db"
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
-app.config["SQLALCHEMY_DATABASE_URI"] = (
-    "sqlite:///" + DB_PATH.as_posix()
-)
+if DATABASE_URL:
+    # Convert standard PostgreSQL URLs to the Psycopg 3 SQLAlchemy driver.
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgres://", "postgresql+psycopg://", 1
+        )
+    elif DATABASE_URL.startswith("postgresql://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
+else:
+    DB_PATH = INSTANCE_DIR / "friendship_katta.db"
+    app.config["SQLALCHEMY_DATABASE_URI"] = (
+        "sqlite:///" + DB_PATH.as_posix()
+    )
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "connect_args": {"check_same_thread": False}
+    }
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
-app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "connect_args": {"check_same_thread": False}
-}
 
 db = SQLAlchemy(app)
 
