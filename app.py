@@ -139,6 +139,11 @@ class Memory(db.Model):
     file_type = db.Column(db.String(20),nullable=False)
     caption = db.Column( db.String(300))
     uploader = db.Column(db.String(100))
+    uploader_id = db.Column(
+    db.Integer,
+    db.ForeignKey("user.id"),
+    nullable=True
+)
     uploaded_at = db.Column(db.DateTime,server_default=db.func.now())
 
 class MemberComment(db.Model):
@@ -1324,7 +1329,8 @@ def upload_memory():
             mime_type=mime_type,
             file_type=file_type,
             caption=caption[:300],
-            uploader=uploader[:100]
+            uploader=uploader[:100],
+            uploader_id=session["user_id"]
         )
 
         db.session.add(memory)
@@ -1350,6 +1356,46 @@ def upload_memory():
 
         flash(
             "Memory upload failed. Please check Render Logs."
+        )
+
+    return redirect(url_for("memories"))
+
+# ---------------- DELETE OWN MEMORY ----------------
+
+@app.route("/delete-memory/<int:memory_id>", methods=["POST"])
+@login_required
+def delete_memory(memory_id):
+
+    memory = db.session.get(Memory, memory_id)
+
+    if not memory:
+        flash("Memory not found!", "error")
+        return redirect(url_for("memories"))
+
+    # Only the person who uploaded it can delete it.
+    if memory.uploader_id != session.get("user_id"):
+        flash(
+            "You can delete only your own memories!",
+            "error"
+        )
+        return redirect(url_for("memories"))
+
+    try:
+        db.session.delete(memory)
+        db.session.commit()
+
+        flash(
+            "Your memory deleted successfully! ❤️",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Delete memory failed")
+
+        flash(
+            "Could not delete memory.",
+            "error"
         )
 
     return redirect(url_for("memories"))
@@ -1436,6 +1482,7 @@ def migrate_database():
         "memory": {
             "file_data": "BYTEA" if db.engine.dialect.name == "postgresql" else "BLOB",
             "mime_type": "VARCHAR(100)",
+            "uploader_id": "INTEGER",
         },
     }
 
